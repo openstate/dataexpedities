@@ -24,7 +24,7 @@ const KOLOM = {
 };
 
 const ROLLEN = ['Journalist', 'Datajournalist', 'Developer / programmeur', 'Data-analist', 'Onderzoeker', 'Anders'];
-const BRONNEN = ['Stichting Momus', 'Open State Foundation', 'CBS', 'Villamedia', 'Sociale media', 'Via een collega', 'Anders'];
+const BRONNEN = ['Momus Media', 'Open State Foundation', 'CBS', 'Villamedia', 'Sociale media', 'Via een collega', 'Anders'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function tekst(v, max) {

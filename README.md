@@ -2,7 +2,7 @@
 
 ![data/expedities](assets/og-image.png)
 
-Journalistieke hackathons met CBS data. Een initiatief van Stichting Momus, Open State Foundation en het CBS.
+Journalistieke hackathons met CBS data. Een initiatief van Momus Media, Open State Foundation en het CBS.
 
 ## Project overview
 
@@ -113,7 +113,8 @@ The multi-stage Dockerfile builds the Jekyll site with Ruby, then serves it with
 - Koppen en labels in zinsopbouw: alleen het eerste woord met een hoofdletter.
 - "Demo's", niet "pitches". Er is geen jury.
 - Jan van der Burgt is "datajournalist en trainer", zonder organisatie. De workshop wordt gegeven door datajournalisten Jan van der Burgt en Jeremy Crowlesmith.
-- De bevestigingsmail sluit af met "Momus Media, Open State Foundation en het CBS" en komt van jan@casus.org (vragen over AI en datajournalistiek); organisatorische vragen gaan naar brechje@openstate.eu.
+- Schrijf **Momus Media**, niet "Stichting Momus".
+- De bevestigingsmail komt van Brechje Huisma <brechje@openstate.eu> en is ondertekend door Jan van der Burgt, namens Momus Media, Open State Foundation en het CBS. Vragen over AI en datajournalistiek gaan naar jan@casus.org, organisatorische vragen naar brechje@openstate.eu.
 
 ## Editing content
 

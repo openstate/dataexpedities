@@ -298,7 +298,7 @@ test('bevestigingsmail: varianten volgen de status', () => {
     assert.doesNotMatch(m.onderwerp + m.tekst, /[–—!]/);
     assert.doesNotMatch(m.onderwerp + m.tekst, /data-expeditie|Stichting Momus/);
     assert.match(m.tekst, /Vragen over AI en datajournalistiek kun je altijd mailen naar jan@casus\.org\. Voor organisatorische vragen kun je terecht bij brechje@openstate\.eu\./);
-    assert.match(m.tekst, /Met vriendelijke groet,\nMomus Media, Open State Foundation en het CBS$/);
+    assert.match(m.tekst, /Met vriendelijke groet,\nJan van der Burgt\nNamens Momus Media, Open State Foundation en het CBS$/);
   }
 });
 
@@ -313,8 +313,8 @@ test('Mailgun ingesteld: bevestiging via de HTTP API, met Reply-To en zonder tra
   assert.equal(v.pad, '/v3/email.example.org/messages');
   assert.equal(v.auth, 'Basic ' + Buffer.from('api:key-test-123').toString('base64'));
   assert.equal(v.velden.to, 'test+1@example.org');
-  assert.equal(v.velden.from, 'Jan van der Burgt <jan@casus.org>');
-  assert.equal(v.velden['h:Reply-To'], 'jan@casus.org');
+  assert.equal(v.velden.from, 'Brechje Huisma <brechje@openstate.eu>');
+  assert.equal(v.velden['h:Reply-To'], 'brechje@openstate.eu');
   assert.equal(v.velden['o:tracking'], 'no');
   assert.equal(v.velden.subject, 'Je aanmelding voor de data/expeditie op 3 februari');
   assert.match(v.velden.text, /^Hoi TEST Claude,/);
@@ -359,4 +359,11 @@ test('zonder Mailgun: geen mail en het formulier belooft er geen', async () => {
   await new Promise((ok) => setTimeout(ok, 200));
   assert.equal(mg.verzoeken.length, 0);
   assert.match(site.log.join(''), /Bevestigingsmail uit/);
+});
+
+test('afzender: weergavenaam alleen tussen aanhalingstekens als dat nodig is', () => {
+  const { adres } = require('../mail');
+  assert.equal(adres('Brechje Huisma', 'brechje@openstate.eu'), 'Brechje Huisma <brechje@openstate.eu>');
+  assert.equal(adres('Huisma, Brechje', 'b@x.nl'), '"Huisma, Brechje" <b@x.nl>');
+  assert.equal(adres('', 'b@x.nl'), 'b@x.nl');
 });

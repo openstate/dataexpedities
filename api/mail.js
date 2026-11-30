@@ -5,13 +5,19 @@
 //   MAILGUN_API_KEY   sending key van het Mailgun-domein (liefst een domain sending key, niet de account-key)
 //   MAILGUN_DOMAIN    verzenddomein in Mailgun, bv. email.openstate.eu
 //   MAILGUN_BASE_URL  optioneel; standaard de EU-regio https://api.eu.mailgun.net (US: https://api.mailgun.net)
-//   MAIL_FROM         optioneel; standaard mail_afzender_naam + contact_inhoud uit _data/expeditie.json
-//                     ("Jan van der Burgt <jan@casus.org>")
-// Reply-To is altijd contact_inhoud (jan@casus.org), ook als MAIL_FROM een ander adres is.
-// Let op: een afzender @casus.org komt alleen goed aan als dat domein (of een subdomein ervan) in Mailgun is
-// geverifieerd met eigen SPF/DKIM; casus.org heeft DMARC p=quarantine.
+//   MAIL_FROM         optioneel; standaard mail_afzender_naam + contact uit _data/expeditie.json
+//                     ("Brechje Huisma <brechje@openstate.eu>")
+// Reply-To is altijd het contactadres (brechje@openstate.eu), ook als MAIL_FROM een ander adres is.
+// Een afzender @openstate.eu komt goed aan via het Mailgun-domein van Open State (bv. email.openstate.eu):
+// de DKIM-handtekening van dat subdomein telt voor openstate.eu (DMARC relaxed alignment).
 
 const { bevestigingsmail } = require('./bevestiging');
+
+// Weergavenaam tussen aanhalingstekens als er tekens in staan die in een e-mailheader iets betekenen.
+function adres(naam, email) {
+  if (!naam) return email;
+  return /[(),.:;<>@\[\]"\\]/.test(naam) ? `"${naam.replace(/["\\]/g, '')}" <${email}>` : `${naam} <${email}>`;
+}
 
 function mailInstellingen(env = process.env, config = {}) {
   if (!env.MAILGUN_API_KEY || !env.MAILGUN_DOMAIN) return null;
@@ -19,7 +25,7 @@ function mailInstellingen(env = process.env, config = {}) {
     apiKey: env.MAILGUN_API_KEY,
     domain: env.MAILGUN_DOMAIN,
     baseUrl: (env.MAILGUN_BASE_URL || 'https://api.eu.mailgun.net').replace(/\/+$/, ''),
-    from: env.MAIL_FROM || (config.contact_inhoud ? `${config.mail_afzender_naam || 'data/expedities'} <${config.contact_inhoud}>` : `data/expedities <dataexpedities@${env.MAILGUN_DOMAIN}>`),
+    from: env.MAIL_FROM || (config.contact ? adres(config.mail_afzender_naam, config.contact) : `data/expedities <dataexpedities@${env.MAILGUN_DOMAIN}>`),
   };
 }
 
@@ -31,7 +37,7 @@ async function stuurBevestiging(rij, config, mail) {
     to: rij.email,
     subject: onderwerp,
     text: tekst,
-    'h:Reply-To': config.contact_inhoud || config.contact,
+    'h:Reply-To': config.contact,
     'o:tag': config.expeditie.editie,
     'o:tracking': 'no',
   });
@@ -49,4 +55,4 @@ async function stuurBevestiging(rij, config, mail) {
   return d.id || '';
 }
 
-module.exports = { mailInstellingen, stuurBevestiging };
+module.exports = { mailInstellingen, stuurBevestiging, adres };

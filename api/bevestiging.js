@@ -9,7 +9,7 @@ function bevestigingsmail(rij, config) {
   const vragen =
     `Vragen over AI en datajournalistiek kun je altijd mailen naar ${config.contact_inhoud}. ` +
     `Voor organisatorische vragen kun je terecht bij ${contact}.`;
-  const afsluiting = 'Met vriendelijke groet,\nMomus Media, Open State Foundation en het CBS';
+  const afsluiting = `Met vriendelijke groet,\n${config.mail_ondertekening}\nNamens Momus Media, Open State Foundation en het CBS`;
 
   if (rij.expeditie_status === 'wachtlijst') {
     return {

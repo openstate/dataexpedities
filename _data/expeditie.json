@@ -1,9 +1,10 @@
 {
-  "_uitleg": "Enige bron voor data, tijden, deadlines, limieten en de contactadressen van data/expeditie 2 (contact: organisatie, afmeldingen, onderzoeksplannen; contact_inhoud: vragen over AI en datajournalistiek, en afzender van de bevestigingsmail). De Jekyll-site leest dit als site.data.expeditie, de server (api/server.js) leest hetzelfde bestand. Deadlines zijn tijdstippen in Europe/Amsterdam, met de offset erbij (januari: +01:00). Wijzig je een datum, pas dan zowel de ISO-waarde als de tekstvarianten aan.",
+  "_uitleg": "Enige bron voor data, tijden, deadlines, limieten en de contactadressen van data/expeditie 2 (contact: organisatie, afmeldingen, onderzoeksplannen; contact_inhoud: vragen over AI en datajournalistiek). De bevestigingsmail komt van mail_afzender_naam <contact> en is ondertekend door mail_ondertekening. De Jekyll-site leest dit als site.data.expeditie, de server (api/server.js) leest hetzelfde bestand. Deadlines zijn tijdstippen in Europe/Amsterdam, met de offset erbij (januari: +01:00). Wijzig je een datum, pas dan zowel de ISO-waarde als de tekstvarianten aan.",
 
   "contact": "brechje@openstate.eu",
   "contact_inhoud": "jan@casus.org",
-  "mail_afzender_naam": "Jan van der Burgt",
+  "mail_afzender_naam": "Brechje Huisma",
+  "mail_ondertekening": "Jan van der Burgt",
   "publicatie_url": "",
   "tijdzone": "Europe/Amsterdam",
 
