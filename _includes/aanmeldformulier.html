@@ -1,5 +1,5 @@
 {%- comment -%}
-  Aanmeldformulier data-expeditie 2 + workshop. Post naar /api/aanmelden (server-side opslag in NocoDB).
+  Aanmeldformulier data/expeditie 2 + workshop. Post naar /api/aanmelden (server-side opslag in NocoDB).
   Alle data, deadlines en het contactadres komen uit _data/expeditie.json.
 {%- endcomment -%}
 {% assign x = site.data.expeditie %}
@@ -62,7 +62,7 @@
 </style>
 
 <div id="aanmeld-blok" class="relative" data-expeditie-deadline="{{ e.deadline }}" data-workshop-deadline="{{ w.deadline }}">
-  <p class="text-base leading-[31px] mb-8">Met dit formulier meld je je aan voor de data-expeditie van {{ e.dag_maand }} en, als je wilt, voor de workshop van {{ w.dag_maand }}.</p>
+  <p class="text-base leading-[31px] mb-8">Met dit formulier meld je je aan voor de data/expeditie van {{ e.dag_maand }} en, als je wilt, voor de workshop van {{ w.dag_maand }}.</p>
 
   <!-- Gesloten-melding (na de deadline van de expeditie) -->
   <div id="aanmeld-gesloten" class="bg-de-purple-light border-l-4 border-de-purple px-6 py-6 max-w-[600px] mb-10" hidden>
@@ -157,7 +157,7 @@
           <p class="field-error" id="af-dieet-fout" hidden></p>
         </div>
         <div>
-          <label class="field-label" for="af-bron">Hoe heb je van de data-expeditie gehoord?</label>
+          <label class="field-label" for="af-bron">Hoe heb je van de data/expeditie gehoord?</label>
           <select id="af-bron" name="bron" aria-describedby="af-bron-fout">
             <option value="">Kies een antwoord</option>
             <option>Stichting Momus</option>
@@ -185,7 +185,7 @@
         <p class="text-[14px] leading-[22px] text-[#6e6e6e] mb-4">We gebruiken je gegevens alleen voor de organisatie van de expeditie en de workshop. Je naam, organisatie en rol komen op de deelnemerslijst en je naamkaartje. Een onderzoeksplan delen we alleen met de CBS-experts die erop reageren. Het <a href="https://openstate.eu/nl/privacy/" class="underline" target="_blank" rel="noopener">privacybeleid van Open State Foundation</a> is van toepassing.</p>
         <div class="flex items-start gap-3">
           <input type="checkbox" id="af-privacy" name="privacy_akkoord" value="ja" required aria-describedby="af-privacy-fout">
-          <label for="af-privacy" class="text-base leading-[28px] font-semibold">Ik ga akkoord met het gebruik van mijn gegevens voor deze data-expeditie. *</label>
+          <label for="af-privacy" class="text-base leading-[28px] font-semibold">Ik ga akkoord met het gebruik van mijn gegevens voor deze data/expeditie. *</label>
         </div>
         <p class="field-error pl-8" id="af-privacy-fout" hidden></p>
       </div>
@@ -338,11 +338,11 @@
     .then(function(r) {
       if (r.status === 'aangemeld') {
         if (r.workshop === 'aangemeld') {
-          toonResultaat('Je bent aangemeld voor de data-expeditie op ' + T.expeditieDag + ' en de workshop op ' + T.workshopDag + '.' + vervolg(r));
+          toonResultaat('Je bent aangemeld voor de data/expeditie op ' + T.expeditieDag + ' en de workshop op ' + T.workshopDag + '.' + vervolg(r));
         } else if (r.workshop === 'wachtlijst') {
-          toonResultaat('Je bent aangemeld voor de data-expeditie. De workshop zit vol, daarvoor sta je op de wachtlijst.');
+          toonResultaat('Je bent aangemeld voor de data/expeditie. De workshop zit vol, daarvoor sta je op de wachtlijst.');
         } else {
-          toonResultaat('Je bent aangemeld voor de data-expeditie op ' + T.expeditieDag + '.' + vervolg(r));
+          toonResultaat('Je bent aangemeld voor de data/expeditie op ' + T.expeditieDag + '.' + vervolg(r));
         }
       } else if (r.status === 'wachtlijst') {
         toonResultaat('De expeditie zit vol. Je staat op de wachtlijst en we mailen je zodra er een plek vrijkomt.');

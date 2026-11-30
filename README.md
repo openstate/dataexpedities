@@ -105,6 +105,16 @@ docker compose up --build
 
 The multi-stage Dockerfile builds the Jekyll site with Ruby, then serves it with Node.js. Configure environment variables in `docker-compose.yml` or via your deployment platform (e.g. Coolify).
 
+## Schrijfregels (alle Nederlandse tekst op de site en in mails)
+
+- Schrijf **data/expeditie** en **data/expedities**, met een schuine streep, nooit "data-expeditie". Alleen de domeinnaam `dataexpedities.nl` en technische namen (zoals het attribuut `data-expeditie-deadline`) blijven zoals ze zijn.
+- Zakelijk en journalistiek, geen uitroeptekens.
+- Geen em-dashes of en-dashes: gebruik een dubbele punt of komma, en een gewoon koppelteken tussen tijden (09:00-18:00).
+- Koppen en labels in zinsopbouw: alleen het eerste woord met een hoofdletter.
+- "Demo's", niet "pitches". Er is geen jury.
+- Jan van der Burgt is "datajournalist en trainer", zonder organisatie. De workshop wordt gegeven door datajournalisten Jan van der Burgt en Jeremy Crowlesmith.
+- De bevestigingsmail sluit af met "Momus Media, Open State Foundation en het CBS" en komt van jan@casus.org (vragen over AI en datajournalistiek); organisatorische vragen gaan naar brechje@openstate.eu.
+
 ## Editing content
 
 - **Dates, times, deadlines, limits, contact, publication link**: `_data/expeditie.json` only. Change both the ISO value and the text variants.

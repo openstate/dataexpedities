@@ -1,4 +1,4 @@
-// Aanmeldlogica voor data-expeditie 2 en de workshop.
+// Aanmeldlogica voor data/expeditie 2 en de workshop.
 const { stuurBevestiging } = require('./mail');
 // Eén rij per inzending in NocoDB; tellen, dubbelcheck en deadlines gebeuren hier, server-side.
 

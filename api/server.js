@@ -31,7 +31,7 @@ const NOCODB = {
 };
 const NOCODB_CONFIGURED = !!(NOCODB.baseUrl && NOCODB.token);
 // Bevestigingsmail via Mailgun: alleen als MAILGUN_API_KEY en MAILGUN_DOMAIN zijn gezet (zie api/mail.js).
-const MAIL = mailInstellingen();
+const MAIL = mailInstellingen(process.env, CONFIG);
 
 // Alleen voor tests: simuleer de huidige tijd (ISO-tijdstip). Nooit zetten in productie.
 function nu() {

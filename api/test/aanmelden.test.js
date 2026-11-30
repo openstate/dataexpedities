@@ -281,18 +281,25 @@ test('redirects (301)', async () => {
 test('bevestigingsmail: varianten volgen de status', () => {
   const basis = { naam: 'TEST Claude', expeditie_status: 'aangemeld', workshop_status: null, onderzoeksplan: null };
   const a = bevestigingsmail(basis, BASIS_CONFIG);
-  assert.equal(a.onderwerp, 'Je aanmelding voor de data-expeditie op 3 februari');
+  assert.equal(a.onderwerp, 'Je aanmelding voor de data/expeditie op 3 februari');
   assert.match(a.tekst, /Henri Faasdreef 312 in Den Haag/);
   assert.match(a.tekst, /Mail je plan vóór maandag 18 januari naar brechje@openstate\.eu/);
   assert.doesNotMatch(a.tekst, /workshop/i);
   const b = bevestigingsmail({ ...basis, workshop_status: 'aangemeld', onderzoeksplan: 'x' }, BASIS_CONFIG);
   assert.match(b.tekst, /workshop Bouwen met AI voor datajournalistiek op woensdag 20 januari, 10:00-14:00, bij Open State Foundation, Kattenburgerstraat 5 in Amsterdam/);
   assert.match(b.tekst, /We hebben je onderzoeksplan ontvangen/);
+  assert.match(b.tekst, /De workshop wordt gegeven door datajournalisten Jan en Jeremy\./);
+  assert.doesNotMatch(b.tekst, /laptop/);
   const c = bevestigingsmail({ ...basis, workshop_status: 'wachtlijst' }, BASIS_CONFIG);
   assert.match(c.tekst, /De workshop zit vol/);
   const d = bevestigingsmail({ ...basis, expeditie_status: 'wachtlijst' }, BASIS_CONFIG);
-  assert.equal(d.onderwerp, 'Je staat op de wachtlijst voor de data-expeditie op 3 februari');
-  for (const m of [a, b, c, d]) assert.doesNotMatch(m.onderwerp + m.tekst, /[–—!]/);
+  assert.equal(d.onderwerp, 'Je staat op de wachtlijst voor de data/expeditie op 3 februari');
+  for (const m of [a, b, c, d]) {
+    assert.doesNotMatch(m.onderwerp + m.tekst, /[–—!]/);
+    assert.doesNotMatch(m.onderwerp + m.tekst, /data-expeditie|Stichting Momus/);
+    assert.match(m.tekst, /Vragen over AI en datajournalistiek kun je altijd mailen naar jan@casus\.org\. Voor organisatorische vragen kun je terecht bij brechje@openstate\.eu\./);
+    assert.match(m.tekst, /Met vriendelijke groet,\nMomus Media, Open State Foundation en het CBS$/);
+  }
 });
 
 test('Mailgun ingesteld: bevestiging via de HTTP API, met Reply-To en zonder tracking', async () => {
@@ -306,10 +313,10 @@ test('Mailgun ingesteld: bevestiging via de HTTP API, met Reply-To en zonder tra
   assert.equal(v.pad, '/v3/email.example.org/messages');
   assert.equal(v.auth, 'Basic ' + Buffer.from('api:key-test-123').toString('base64'));
   assert.equal(v.velden.to, 'test+1@example.org');
-  assert.equal(v.velden.from, 'data/expedities <dataexpedities@email.example.org>');
-  assert.equal(v.velden['h:Reply-To'], BASIS_CONFIG.contact);
+  assert.equal(v.velden.from, 'Jan van der Burgt <jan@casus.org>');
+  assert.equal(v.velden['h:Reply-To'], 'jan@casus.org');
   assert.equal(v.velden['o:tracking'], 'no');
-  assert.equal(v.velden.subject, 'Je aanmelding voor de data-expeditie op 3 februari');
+  assert.equal(v.velden.subject, 'Je aanmelding voor de data/expeditie op 3 februari');
   assert.match(v.velden.text, /^Hoi TEST Claude,/);
   assert.match(v.velden.text, /Je bent ook aangemeld voor de workshop/);
   assert.match(site.log.join(''), /Bevestigingsmail aan: Mailgun/);
@@ -321,7 +328,7 @@ test('Mailgun: wachtlijstmail bij volle expeditie; geen mail bij dubbel, honeypo
   const r = await post(site, aanmelding());
   assert.deepEqual(r.body, { status: 'wachtlijst', workshop: null, bevestiging: true });
   await wachtOpMail(1);
-  assert.equal(mg.verzoeken[0].velden.subject, 'Je staat op de wachtlijst voor de data-expeditie op 3 februari');
+  assert.equal(mg.verzoeken[0].velden.subject, 'Je staat op de wachtlijst voor de data/expeditie op 3 februari');
   await post(site, aanmelding());
   await post(site, aanmelding({ email: 'test+9@example.org', website: 'spam' }));
   const dicht = await startSite({ mail: true, nu: '2027-01-23T00:00:30+01:00' });

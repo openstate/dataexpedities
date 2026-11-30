@@ -1,7 +1,7 @@
 ---
 layout: hackathon
 title: "Hackathon #2: [thema] | data/expedities"
-description: "Tweede data-expeditie op [datum] bij het CBS in [plaats]: journalisten, data-analisten en developers zoeken een verhaal in data over [thema_voluit]. Gratis, aanmelden tot en met [deadline]."
+description: "Tweede data/expeditie op [datum] bij het CBS in [plaats]: journalisten, data-analisten en developers zoeken een verhaal in data over [thema_voluit]. Gratis, aanmelden tot en met [deadline]."
 nav_id: hackathon-2
 nav_parent: hackathons
 event_key: hackathon_2
@@ -20,7 +20,7 @@ event_key: hackathon_2
     <p class="text-base leading-[31px]"><strong class="font-semibold">{{ e.datum_tekst | capitalize }}, {{ e.inloop }}-{{ e.eind }}</strong><br>{{ e.locatie }}, {{ e.adres }}<br>Gratis, lunch en borrel inbegrepen.</p>
   </div>
 
-  <p class="text-base leading-[31px] mb-6">Een dag lang werk je in een team met journalisten, data-analisten en CBS-experts aan een verhaal uit de cijfers. We bouwen geen app, we kraken een verhaal. Stichting Momus, Open State Foundation en het CBS organiseren deze tweede data-expeditie.</p>
+  <p class="text-base leading-[31px] mb-6">Een dag lang werk je in een team met journalisten, data-analisten en CBS-experts aan een verhaal uit de cijfers. We bouwen geen app, we kraken een verhaal. Stichting Momus, Open State Foundation en het CBS organiseren deze tweede data/expeditie.</p>
   <a href="#aanmelden" class="bg-de-purple text-white font-mono font-medium text-base uppercase px-6 py-3 hover:bg-black transition-colors inline-flex items-center justify-center tracking-wide" data-open-tot="{{ e.deadline }}">/AANMELDEN</a>
 </section>
 
@@ -70,7 +70,7 @@ event_key: hackathon_2
 
 <section class="pb-8">
   <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Voorbereidende workshop</h2>
-  <p class="text-base leading-[31px]">Op {{ w.datum_kort }} geven we bij {{ w.locatie }} in {{ w.plaats }} de workshop {{ w.naam }}. Je leert werken met AI-codeertools waarmee je in korte tijd datasets verkent, koppelt en analyseert, en hoe je kritisch blijft op wat de AI oplevert. De workshop is niet verplicht, maar wel aanbevolen voor datajournalisten, data-analisten en developers. Je meldt je aan met het formulier hieronder. <a href="{{ '/workshop' | relative_url }}" class="text-de-purple underline">Meer over de workshop</a></p>
+  <p class="text-base leading-[31px]">Op {{ w.datum_kort }} geven we bij {{ w.locatie }} in {{ w.plaats }} de workshop {{ w.naam }}. De workshop wordt gegeven door datajournalisten Jan van der Burgt en Jeremy Crowlesmith. Je leert werken met AI-codeertools waarmee je in korte tijd datasets verkent, koppelt en analyseert, en hoe je kritisch blijft op wat de AI oplevert. De workshop is niet verplicht, maar wel aanbevolen voor datajournalisten, data-analisten en developers. Je meldt je aan met het formulier hieronder. <a href="{{ '/workshop' | relative_url }}" class="text-de-purple underline">Meer over de workshop</a></p>
 </section>
 
 <section class="pb-8">
