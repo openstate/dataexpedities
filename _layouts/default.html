@@ -31,21 +31,17 @@
 
   {% include matrix-animation.html %}
 
-  {% include waitlist-modal.html %}
-
   <script>
     (function() {
-      // Schakel event-bars met check_capacity om naar "vol / wachtlijst open" zodra de capaciteit bereikt is
-      if (!document.querySelector('.capacity-full')) return;
-      fetch('/api/registration-status')
-        .then(function(r) { return r.json(); })
-        .then(function(s) {
-          if (s && s.full) {
-            document.querySelectorAll('.capacity-open').forEach(function(el) { el.style.display = 'none'; });
-            document.querySelectorAll('.capacity-full').forEach(function(el) { el.style.display = ''; });
-          }
-        })
-        .catch(function() { /* stille fallback */ });
+      // Wissel na een deadline (tijdstip met offset, uit _data/expeditie.json) van "open" naar "gesloten".
+      // De server handhaaft de deadlines ook; dit houdt de statische pagina's tussen twee builds actueel.
+      var now = Date.now();
+      document.querySelectorAll('[data-open-tot]').forEach(function(el) {
+        if (now > Date.parse(el.getAttribute('data-open-tot'))) el.style.display = 'none';
+      });
+      document.querySelectorAll('[data-gesloten-na]').forEach(function(el) {
+        if (now > Date.parse(el.getAttribute('data-gesloten-na'))) el.style.display = el.getAttribute('data-display') || 'flex';
+      });
     })();
   </script>
 </body>

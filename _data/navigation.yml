@@ -1,3 +1,4 @@
+# Een item met `config: expeditie` krijgt het thema uit _data/expeditie.json achter `label`.
 main:
   - label: AGENDA
     url: /
@@ -8,21 +9,19 @@ main:
   - label: HACKATHONS
     page_id: hackathons
     children:
-      - label: "Hackathon #1 &mdash; Wonen &amp; Energie"
+      - label: "Hackathon #1: Wonen &amp; energie"
         url: /hackathon-1
         page_id: hackathon-1
-      - label: "Hackathon #2 &mdash; november 2026"
-        url: /vooraanmelding
-        page_id: vooraanmelding
-      - label: "Hackathon #3"
-        url: /hackathon-3
-        page_id: hackathon-3
+      - label: "Hackathon #2: "
+        config: expeditie
+        url: /hackathon-2
+        page_id: hackathon-2
   - label: INFO
     url: /info
     page_id: info
-  - label: /VOORAANMELDEN
-    url: /vooraanmelding
-    page_id: vooraanmelding
+  - label: /AANMELDEN
+    url: /hackathon-2#aanmelden
+    page_id: aanmelden
     is_button: true
 
 footer:
@@ -30,13 +29,12 @@ footer:
     url: /
   - label: Workshop
     url: /workshop
-  - label: "Hackathon #1 — Wonen & Energie"
+  - label: "Hackathon #1: Wonen &amp; energie"
     url: /hackathon-1
-  - label: "Hackathon #2 — november 2026"
-    url: /vooraanmelding
-  - label: "Hackathon #3"
-    url: /hackathon-3
+  - label: "Hackathon #2: "
+    config: expeditie
+    url: /hackathon-2
   - label: Info
     url: /info
-  - label: Vooraanmelden
-    url: /vooraanmelding
+  - label: Aanmelden
+    url: /hackathon-2#aanmelden

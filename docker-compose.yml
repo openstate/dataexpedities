@@ -6,7 +6,7 @@ services:
     environment:
       - NOCODB_API_TOKEN=${NOCODB_API_TOKEN}
       - NOCODB_BASE_URL=${NOCODB_BASE_URL}
-      - NOCODB_TABLE_ID=${NOCODB_TABLE_ID}
+      - NOCODB_AANMELD_TABLE_ID=${NOCODB_AANMELD_TABLE_ID:-vw1hha8mkdy52hm6}
       - PORT=3000
       - SHOW_LAUNCH_PAGE=${SHOW_LAUNCH_PAGE:-OFF}
     restart: unless-stopped

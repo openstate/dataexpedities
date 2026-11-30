@@ -10,17 +10,32 @@ try {
   console.warn('dotenv niet geladen (optioneel):', e.message);
 }
 
+const { verwerkAanmelding, isOpen } = require('./aanmelden');
+
+// Eén bron voor data, deadlines, limieten en contactadres: _data/expeditie.json (ook gelezen door Jekyll).
+// EXPEDITIE_CONFIG wijst alleen bij tests naar een kopie met andere waarden.
+const CONFIG_PATH = process.env.EXPEDITIE_CONFIG || path.join(__dirname, '..', '_data', 'expeditie.json');
+const CONFIG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+
 const app = express();
 const PORT = process.env.PORT || 3000;
-const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL;
-const NOCODB_TABLE_ID = process.env.NOCODB_TABLE_ID;
+const SITE_DIR = process.env.SITE_DIR || path.join(__dirname, '..', '_site');
 
-if (!NOCODB_BASE_URL || !NOCODB_TABLE_ID) {
-  console.warn('Warning: NOCODB_BASE_URL and NOCODB_TABLE_ID must be set for registration to work.');
+const NOCODB = {
+  baseUrl: (process.env.NOCODB_BASE_URL || '').replace(/\/+$/, ''),
+  token: process.env.NOCODB_API_TOKEN || '',
+  // Tabel voor alle aanmeldingen van expeditie 2 en de workshop, inclusief wachtlijst.
+  tableId: process.env.NOCODB_AANMELD_TABLE_ID || 'vw1hha8mkdy52hm6',
+};
+const NOCODB_CONFIGURED = !!(NOCODB.baseUrl && NOCODB.token);
+
+// Alleen voor tests: simuleer de huidige tijd (ISO-tijdstip). Nooit zetten in productie.
+function nu() {
+  return process.env.TEST_NOW ? Date.parse(process.env.TEST_NOW) : Date.now();
 }
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.disable('x-powered-by');
+app.use(express.json({ limit: '64kb' }));
 
 // Launch page: show only the OG image when SHOW_LAUNCH_PAGE=ON
 if (process.env.SHOW_LAUNCH_PAGE === 'ON') {
@@ -64,231 +79,45 @@ if (process.env.SHOW_LAUNCH_PAGE === 'ON') {
   });
 }
 
-// Serve Jekyll _site as static files
-app.use(express.static(path.join(__dirname, '..', '_site')));
-
-const HACKATHON_CAPACITY = parseInt(process.env.HACKATHON_CAPACITY || '40', 10);
-const NOCODB_WAITLIST_TABLE_ID = process.env.NOCODB_WAITLIST_TABLE_ID || 'mkichklpyr0re83';
-// Vooraanmeldingen voor hackathon #2 (november 2026) — aparte NocoDB-tabel.
-const NOCODB_PREREGISTER_TABLE_ID = process.env.NOCODB_PREREGISTER_TABLE_ID || 'mvaviytk173s944';
-
-const ROL_MAPPING = {
-  'journalist': 'Journalist',
-  'datajournalist': 'Datajournalist',
-  'developer': 'Developer / Programmeur',
-  'data-analist': 'Data-analist',
-  'onderzoeker': 'Onderzoeker',
-  'anders': 'Anders',
+// Permanente redirects voor oude en korte adressen.
+const REDIRECTS = {
+  '/hackathon-3': '/hackathon-2',
+  '/vooraanmelding': '/hackathon-2#aanmelden',
+  '/aanmeldformulier': '/hackathon-2#aanmelden',
+  '/aanmelden': '/hackathon-2#aanmelden',
 };
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const p = req.path.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
+  if (REDIRECTS[p]) return res.redirect(301, REDIRECTS[p]);
+  next();
+});
 
-// Is NocoDB geconfigureerd? Zo niet, dan gebruiken we een lokale fallback zodat
-// formulieren ook zonder externe database werken (bv. lokaal draaien of demo).
-const NOCODB_CONFIGURED = !!(NOCODB_BASE_URL && process.env.NOCODB_API_TOKEN);
-const LOCAL_STORE_DIR = path.join(__dirname, '.submissions');
+// Serve Jekyll _site as static files
+app.use(express.static(SITE_DIR));
 
-// Schrijf een record naar NocoDB, of val terug op lokale opslag als NocoDB
-// niet is geconfigureerd. Gooit alleen bij een échte NocoDB-fout.
-async function persistRecord(tableId, record, localName) {
-  if (!NOCODB_CONFIGURED) {
-    try {
-      if (!fs.existsSync(LOCAL_STORE_DIR)) fs.mkdirSync(LOCAL_STORE_DIR, { recursive: true });
-      fs.appendFileSync(path.join(LOCAL_STORE_DIR, `${localName}.jsonl`), JSON.stringify(record) + '\n');
-      console.warn(`NocoDB niet geconfigureerd — ${localName} LOKAAL opgeslagen in api/.submissions/${localName}.jsonl (niet in NocoDB!)`);
-    } catch (e) {
-      console.error('Lokale opslag mislukt:', e.message);
-    }
-    return 'local';
-  }
+// Staat aanmelden open? Geeft geen aantallen of resterende plekken prijs.
+app.get('/api/aanmelden/status', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(isOpen(CONFIG, nu()));
+});
 
-  const response = await fetch(`${NOCODB_BASE_URL}/api/v2/tables/${tableId}/records`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'xc-token': process.env.NOCODB_API_TOKEN,
-    },
-    body: JSON.stringify(record),
+app.post('/api/aanmelden', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const { httpStatus, body } = await verwerkAanmelding(req.body, {
+    config: CONFIG,
+    nocodb: NOCODB_CONFIGURED ? NOCODB : null,
+    nu: nu(),
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    console.error(`NocoDB error (tabel ${tableId}):`, response.status, JSON.stringify(errorData));
-    throw new Error(errorData.msg || errorData.message || 'NocoDB request failed');
-  }
-  console.log(`Record opgeslagen in NocoDB-tabel ${tableId}.`);
-  return 'nocodb';
-}
-
-// Only count participants who registered for Hackathon #1
-// (field id c5r06uetdkx7rkc = "Deelname Hackathon #1" set to true).
-const HACKATHON_DEELNAME_FIELD = 'c5r06uetdkx7rkc';
-
-async function fetchRegistrationCount() {
-  const where = encodeURIComponent(`(${HACKATHON_DEELNAME_FIELD},eq,true)`);
-  const response = await fetch(`${NOCODB_BASE_URL}/api/v2/tables/${NOCODB_TABLE_ID}/records/count?where=${where}`, {
-    headers: { 'xc-token': process.env.NOCODB_API_TOKEN },
-  });
-  if (!response.ok) throw new Error('Failed to fetch count');
-  const data = await response.json();
-  return data.count;
-}
-
-// Registration status endpoint (used by aanmeldformulier to decide UI mode)
-app.get('/api/registration-status', async (req, res) => {
-  try {
-    const count = await fetchRegistrationCount();
-    res.json({ count, capacity: HACKATHON_CAPACITY, full: count >= HACKATHON_CAPACITY });
-  } catch (error) {
-    console.error('Status error:', error.message);
-    res.status(500).json({ error: 'Kon status niet ophalen.' });
-  }
+  res.status(httpStatus).json(body);
 });
 
-// Registration API endpoint — routes to waitlist table when hackathon is full
-app.post('/api/register', async (req, res) => {
-  const { naam, email, organisatie, functie, deelname, motivatie, onderzoeksvragen, technisch } = req.body;
-
-  // Validate required fields
-  if (!email || !functie || !motivatie) {
-    return res.status(400).json({ error: 'Vul alle verplichte velden in (email, functie, motivatie).' });
-  }
-
-  const deelnameList = Array.isArray(deelname) ? deelname : (deelname ? [deelname] : []);
-
-  const rolMapping = {
-    'journalist': 'Journalist',
-    'datajournalist': 'Datajournalist',
-    'developer': 'Developer / Programmeur',
-    'data-analist': 'Data-analist',
-    'onderzoeker': 'Onderzoeker',
-    'anders': 'Anders',
-  };
-
-  let isWaitlist = false;
-  try {
-    const count = await fetchRegistrationCount();
-    isWaitlist = count >= HACKATHON_CAPACITY;
-  } catch (error) {
-    console.error('Capacity check failed, falling through to registration:', error.message);
-  }
-
-  const targetTableId = isWaitlist ? NOCODB_WAITLIST_TABLE_ID : NOCODB_TABLE_ID;
-  const record = isWaitlist ? {
-    'Naam': naam || null,
-    'Email': email,
-    'Organisatie / Medium': organisatie || null,
-    'Rol': rolMapping[functie] || functie,
-    'Waarom wil je meedoen?': motivatie,
-    'Heb je al onderzoeksvragen of thema\'s in gedachten?': onderzoeksvragen || null,
-    'Technische achtergrond': technisch || null,
-  } : {
-    'Naam': naam || null,
-    'Email': email,
-    'Organisatie / Medium': organisatie || null,
-    'Rol': rolMapping[functie] || functie,
-    'Deelname Hackathon #1': deelnameList.includes('hackathon'),
-    'Deelname workshop #1': deelnameList.includes('workshop'),
-    'Waarom wil je meedoen?': motivatie,
-    'Heb je al onderzoeksvragen of thema\'s in gedachten?': onderzoeksvragen || null,
-    'Technische achtergrond': technisch || null,
-  };
-
-  try {
-    const response = await fetch(`${NOCODB_BASE_URL}/api/v2/tables/${targetTableId}/records`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'xc-token': process.env.NOCODB_API_TOKEN,
-      },
-      body: JSON.stringify(record),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error('NocoDB error:', response.status, errorData);
-      throw new Error(errorData.message || 'NocoDB request failed');
-    }
-
-    res.json({
-      success: true,
-      waitlist: isWaitlist,
-      message: isWaitlist ? 'Je staat op de wachtlijst.' : 'Aanmelding ontvangen.',
-    });
-  } catch (error) {
-    console.error('Registration error:', error.message);
-    res.status(500).json({ error: 'Er is iets misgegaan bij het versturen. Probeer het later opnieuw.' });
-  }
-});
-
-// Pre-registration endpoint for hackathon #2 (november 2026).
-// Vrijblijvende vooraanmelding — schrijft naar een aparte NocoDB-tabel.
-app.post('/api/preregister', async (req, res) => {
-  const { naam, email, organisatie, functie, onderzoeksvragen, technisch } = req.body;
-
-  if (!email || !functie) {
-    return res.status(400).json({ error: 'Vul in elk geval je e-mailadres en rol in.' });
-  }
-
-  const record = {
-    'Naam': naam || null,
-    'Email': email,
-    'Organisatie / Medium': organisatie || null,
-    'Rol': ROL_MAPPING[functie] || functie,
-    'Heb je al onderzoeksvragen of thema\'s in gedachten?': onderzoeksvragen || null,
-    'Technische achtergrond': technisch || null,
-  };
-
-  try {
-    const stored = await persistRecord(NOCODB_PREREGISTER_TABLE_ID, record, 'preregistrations');
-    res.json({ success: true, stored: stored, message: 'Vooraanmelding ontvangen.' });
-  } catch (error) {
-    console.error('Preregister error:', error.message);
-    res.status(500).json({ error: 'Er is iets misgegaan bij het versturen. Probeer het later opnieuw.' });
-  }
-});
-
-// Waitlist API endpoint (used by event-bar waitlist button — minimal fields)
-app.post('/api/waitlist', async (req, res) => {
-  const { naam, email, event_name } = req.body;
-
-  if (!email) {
-    return res.status(400).json({ error: 'E-mailadres is verplicht.' });
-  }
-
-  const record = {
-    'Naam': naam || null,
-    'Email': email,
-  };
-
-  try {
-    const response = await fetch(`${NOCODB_BASE_URL}/api/v2/tables/${NOCODB_WAITLIST_TABLE_ID}/records`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'xc-token': process.env.NOCODB_API_TOKEN,
-      },
-      body: JSON.stringify(record),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error('NocoDB waitlist error:', response.status, errorData);
-      throw new Error(errorData.message || 'NocoDB request failed');
-    }
-
-    res.json({ success: true, message: 'Je staat op de wachtlijst.' });
-  } catch (error) {
-    console.error('Waitlist error:', error.message);
-    res.status(500).json({ error: 'Er is iets misgegaan. Probeer het later opnieuw.' });
-  }
-});
-
-// SPA fallback: serve index.html for clean URLs
+// Clean URLs: serve /pad/index.html, anders 404 met de homepage
 app.get('*', (req, res) => {
   const reqPath = req.path.endsWith('/') ? req.path + 'index.html' : req.path + '/index.html';
-  const filePath = path.join(__dirname, '..', '_site', reqPath);
-  res.sendFile(filePath, (err) => {
+  res.sendFile(reqPath, { root: SITE_DIR }, (err) => {
     if (err) {
-      res.status(404).sendFile(path.join(__dirname, '..', '_site', 'index.html'));
+      res.status(404).sendFile('index.html', { root: SITE_DIR });
     }
   });
 });
@@ -296,9 +125,9 @@ app.get('*', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   if (NOCODB_CONFIGURED) {
-    console.log(`NocoDB geconfigureerd (${NOCODB_BASE_URL}). Vooraanmeldingen -> tabel ${NOCODB_PREREGISTER_TABLE_ID}.`);
+    console.log(`NocoDB geconfigureerd (${NOCODB.baseUrl}). Aanmeldingen ${CONFIG.expeditie.editie} -> tabel ${NOCODB.tableId}.`);
   } else {
-    console.warn('LET OP: NocoDB is NIET geconfigureerd (NOCODB_BASE_URL / NOCODB_API_TOKEN ontbreken).');
-    console.warn('Inzendingen worden LOKAAL bewaard in api/.submissions/ en komen NIET in NocoDB.');
+    console.warn('LET OP: NocoDB is NIET geconfigureerd (NOCODB_BASE_URL / NOCODB_API_TOKEN ontbreken). Aanmelden geeft een foutmelding.');
   }
+  if (process.env.TEST_NOW) console.warn(`LET OP: TEST_NOW staat aan (${process.env.TEST_NOW}). Alleen voor tests.`);
 });
