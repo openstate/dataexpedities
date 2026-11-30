@@ -2,8 +2,8 @@
 // Eén rij per inzending in NocoDB; tellen, dubbelcheck en deadlines gebeuren hier, server-side.
 
 // Kolomnamen in de NocoDB-tabel (titels zoals in NocoDB). Heten kolommen anders, pas dan alleen deze map aan.
-// Bestaande kolommen in "Inschrijvingen Hackathon november 2026 copy" (ma5b5zahs12zyh2) staan met hun huidige titel;
-// de kolommen met een kleine letter bestonden op 2026-11-30 nog niet en moeten eerst worden aangemaakt.
+// Tabel "Inschrijvingen Hackathon november 2026 copy" (ma5b5zahs12zyh2). De kolommen met een kleine letter zijn
+// op 2026-11-30 toegevoegd (expeditie_status en workshop_status als SingleSelect: aangemeld, wachtlijst).
 const KOLOM = {
   naam: 'Naam',
   email: 'Email',
