@@ -1,0 +1,364 @@
+{%- comment -%}
+  Aanmeldformulier data/expeditie 2 + workshop. Post naar /api/aanmelden (server-side opslag in NocoDB).
+  Alle data, deadlines en het contactadres komen uit _data/expeditie.json.
+{%- endcomment -%}
+{% assign x = site.data.expeditie %}
+{% assign e = x.expeditie %}
+{% assign w = x.workshop %}
+{% assign o = x.onderzoeksplan %}
+<style>
+  .registration-form input[type="text"],
+  .registration-form input[type="email"],
+  .registration-form input[type="tel"],
+  .registration-form textarea,
+  .registration-form select {
+    background: white;
+    border: 1px solid #cecece;
+    padding: 14px 18px;
+    font-size: 16px;
+    font-family: "IBM Plex Mono", monospace;
+    line-height: 1.5;
+    width: 100%;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+  }
+  .registration-form textarea { resize: vertical; }
+  .registration-form select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    padding: 16px 44px 16px 18px;
+  }
+  .registration-form input:focus,
+  .registration-form textarea:focus,
+  .registration-form select:focus {
+    outline: none;
+    border-color: #5d00ff;
+    box-shadow: 0 0 0 1px #5d00ff;
+  }
+  .registration-form input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 4px;
+    accent-color: #5d00ff;
+    flex-shrink: 0;
+  }
+  .registration-form input[type="checkbox"]:focus-visible {
+    outline: 2px solid #5d00ff;
+    outline-offset: 2px;
+  }
+  .registration-form [aria-invalid="true"] { border-color: #b00020 !important; }
+  label.field-label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .field-hint { font-size: 14px; line-height: 22px; color: #6e6e6e; margin-top: 6px; }
+  .field-error { font-size: 14px; line-height: 22px; color: #b00020; margin-top: 6px; font-weight: 600; }
+  .hp-veld { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+</style>
+
+<div id="aanmeld-blok" class="relative" data-expeditie-deadline="{{ e.deadline }}" data-workshop-deadline="{{ w.deadline }}">
+  <p class="text-base leading-[31px] mb-8">Met dit formulier meld je je aan voor de data/expeditie van {{ e.dag_maand }} en, als je wilt, voor de workshop van {{ w.dag_maand }}.</p>
+
+  <!-- Gesloten-melding (na de deadline van de expeditie) -->
+  <div id="aanmeld-gesloten" class="bg-de-purple-light border-l-4 border-de-purple px-6 py-6 max-w-[600px] mb-10" hidden>
+    <p class="text-base leading-[28px]">Aanmelden is gesloten. Vragen? Mail naar <a href="mailto:{{ x.contact }}" class="text-de-purple underline">{{ x.contact }}</a>.</p>
+  </div>
+
+  <form id="aanmeldformulier" class="registration-form pb-6" novalidate>
+    <p class="text-[14px] text-[#6e6e6e] mb-8">Velden met * zijn verplicht.</p>
+
+    <fieldset class="mb-10">
+      <legend class="font-mono font-medium text-de-purple text-[18px] leading-[24px] mb-5">Persoonlijke gegevens</legend>
+      <div class="space-y-5 max-w-[480px]">
+        <div>
+          <label class="field-label" for="af-naam">Naam *</label>
+          <input type="text" id="af-naam" name="naam" required autocomplete="name" maxlength="200" aria-describedby="af-naam-fout">
+          <p class="field-error" id="af-naam-fout" hidden></p>
+        </div>
+        <div>
+          <label class="field-label" for="af-email">E-mailadres *</label>
+          <input type="email" id="af-email" name="email" required autocomplete="email" maxlength="254" aria-describedby="af-email-fout">
+          <p class="field-error" id="af-email-fout" hidden></p>
+        </div>
+        <div>
+          <label class="field-label" for="af-organisatie">Organisatie of medium *</label>
+          <input type="text" id="af-organisatie" name="organisatie" required autocomplete="organization" maxlength="200" aria-describedby="af-organisatie-hint af-organisatie-fout">
+          <p class="field-hint" id="af-organisatie-hint">Freelance mag ook.</p>
+          <p class="field-error" id="af-organisatie-fout" hidden></p>
+        </div>
+        <div>
+          <label class="field-label" for="af-telefoon">Telefoonnummer</label>
+          <input type="tel" id="af-telefoon" name="telefoon" autocomplete="tel" maxlength="40" aria-describedby="af-telefoon-hint af-telefoon-fout">
+          <p class="field-hint" id="af-telefoon-hint">Voor als we je op de dag moeten bereiken.</p>
+          <p class="field-error" id="af-telefoon-fout" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-10">
+      <legend class="font-mono font-medium text-de-purple text-[18px] leading-[24px] mb-5">Je profiel</legend>
+      <div class="space-y-5 max-w-[600px]">
+        <div class="max-w-[480px]">
+          <label class="field-label" for="af-rol">Wat omschrijft jouw rol het best? *</label>
+          <select id="af-rol" name="rol" required aria-describedby="af-rol-fout">
+            <option value="">Kies je rol</option>
+            <option>Journalist</option>
+            <option>Datajournalist</option>
+            <option>Developer / programmeur</option>
+            <option>Data-analist</option>
+            <option>Onderzoeker</option>
+            <option>Anders</option>
+          </select>
+          <p class="field-error" id="af-rol-fout" hidden></p>
+        </div>
+        <div>
+          <label class="field-label" for="af-technisch">Ervaring met data-analyse, programmeren en AI coding tools</label>
+          <textarea id="af-technisch" name="technische_achtergrond" rows="4" maxlength="5000" aria-describedby="af-technisch-fout"></textarea>
+          <p class="field-error" id="af-technisch-fout" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-10">
+      <legend class="font-mono font-medium text-de-purple text-[18px] leading-[24px] mb-5">Workshop</legend>
+      <div class="max-w-[600px]">
+        <div id="af-workshop-blok">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" id="af-workshop" name="workshop" value="ja" aria-describedby="af-workshop-hint">
+            <label for="af-workshop" class="text-base leading-[28px] font-semibold">Ik doe ook mee aan de workshop op {{ w.datum_kort }}, {{ w.start }}-{{ w.eind }}</label>
+          </div>
+          <p class="field-hint pl-8" id="af-workshop-hint">{{ w.locatie }}, {{ w.plaats }}. Aanbevolen voor datajournalisten, data-analisten en developers. <a href="{{ '/workshop' | relative_url }}" target="_blank" rel="noopener" class="text-de-purple underline whitespace-nowrap">Over de workshop<svg class="inline-block w-3.5 h-3.5 ml-1 -mt-0.5 align-middle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7 9M11.5 9.5v3.5a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.5"/></svg><span class="sr-only"> (opent in een nieuw tabblad)</span></a></p>
+        </div>
+        <p id="af-workshop-gesloten" class="text-base leading-[28px]" hidden>Aanmelden voor de workshop is gesloten.</p>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-10">
+      <legend class="font-mono font-medium text-de-purple text-[18px] leading-[24px] mb-5">Onderzoeksplan</legend>
+      <div class="max-w-[600px]">
+        <label class="field-label" for="af-plan">Onderzoeksplan: je vraag, wat je verwacht te vinden en welke data je nodig denkt te hebben</label>
+        <textarea id="af-plan" name="onderzoeksplan" rows="6" maxlength="10000" aria-describedby="af-plan-hint af-plan-fout"></textarea>
+        <p class="field-hint" id="af-plan-hint">Nog geen plan? Je kunt het tot {{ o.deadline_dag_maand }} ook mailen naar <a href="mailto:{{ x.contact }}" class="text-de-purple underline">{{ x.contact }}</a>.</p>
+        <p class="field-error" id="af-plan-fout" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-10">
+      <legend class="font-mono font-medium text-de-purple text-[18px] leading-[24px] mb-5">Praktisch</legend>
+      <div class="space-y-5 max-w-[480px]">
+        <div>
+          <label class="field-label" for="af-dieet">Dieetwensen</label>
+          <input type="text" id="af-dieet" name="dieetwensen" maxlength="500" aria-describedby="af-dieet-fout">
+          <p class="field-error" id="af-dieet-fout" hidden></p>
+        </div>
+        <div>
+          <label class="field-label" for="af-bron">Hoe heb je van de data/expeditie gehoord?</label>
+          <select id="af-bron" name="bron" aria-describedby="af-bron-fout">
+            <option value="">Kies een antwoord</option>
+            <option>Momus Media</option>
+            <option>Open State Foundation</option>
+            <option>CBS</option>
+            <option>Villamedia</option>
+            <option>Sociale media</option>
+            <option>Via een collega</option>
+            <option>Anders</option>
+          </select>
+          <p class="field-error" id="af-bron-fout" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Honeypot tegen spam: mensen zien en bereiken dit veld niet -->
+    <div class="hp-veld" aria-hidden="true">
+      <label for="af-website">Laat dit veld leeg</label>
+      <input type="text" id="af-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <fieldset class="mb-8">
+      <legend class="font-mono font-medium text-de-purple text-[18px] leading-[24px] mb-5">Privacy</legend>
+      <div class="max-w-[600px]">
+        <p class="text-[14px] leading-[22px] text-[#6e6e6e] mb-4">We gebruiken je gegevens alleen voor de organisatie van de expeditie en de workshop. Je naam, organisatie en rol komen op de deelnemerslijst en je naamkaartje. Een onderzoeksplan delen we alleen met de CBS-experts die erop reageren. Het <a href="https://openstate.eu/nl/privacy/" class="underline" target="_blank" rel="noopener">privacybeleid van Open State Foundation</a> is van toepassing.</p>
+        <div class="flex items-start gap-3">
+          <input type="checkbox" id="af-privacy" name="privacy_akkoord" value="ja" required aria-describedby="af-privacy-fout">
+          <label for="af-privacy" class="text-base leading-[28px] font-semibold">Ik ga akkoord met het gebruik van mijn gegevens voor deze data/expeditie. *</label>
+        </div>
+        <p class="field-error pl-8" id="af-privacy-fout" hidden></p>
+      </div>
+    </fieldset>
+
+    <div class="mb-4">
+      <button id="af-verstuur" type="submit" class="bg-de-purple text-white font-mono font-medium text-base uppercase px-8 py-3 hover:bg-black transition-colors cursor-pointer tracking-wide focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black">/AANMELDEN</button>
+    </div>
+    <p id="af-verzendfout" class="field-error max-w-[600px] mb-6" role="alert" hidden></p>
+  </form>
+
+  <!-- Melding na versturen -->
+  <div id="aanmeld-resultaat" class="pt-2 pb-10" tabindex="-1" role="status" hidden>
+    <div class="bg-de-purple-light border-l-4 border-de-purple px-6 py-8 max-w-[600px]">
+      <p id="aanmeld-resultaat-tekst" class="text-base leading-[28px]"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var T = {
+    contact: {{ x.contact | jsonify }},
+    expeditieDag: {{ e.datum_kort | jsonify }},
+    workshopDag: {{ w.datum_kort | jsonify }}
+  };
+  var blok = document.getElementById('aanmeld-blok');
+  var form = document.getElementById('aanmeldformulier');
+  var gesloten = document.getElementById('aanmeld-gesloten');
+  var wsBlok = document.getElementById('af-workshop-blok');
+  var wsGesloten = document.getElementById('af-workshop-gesloten');
+  var wsBox = document.getElementById('af-workshop');
+  var knop = document.getElementById('af-verstuur');
+  var verzendfout = document.getElementById('af-verzendfout');
+  var resultaat = document.getElementById('aanmeld-resultaat');
+  var resultaatTekst = document.getElementById('aanmeld-resultaat-tekst');
+  var knopLabel = knop.textContent;
+
+  function mailLink() {
+    return '<a href="mailto:' + T.contact + '" class="text-de-purple underline">' + T.contact + '</a>';
+  }
+
+  function zetStatus(expeditieOpen, workshopOpen) {
+    form.hidden = !expeditieOpen;
+    gesloten.hidden = expeditieOpen;
+    wsBlok.hidden = !workshopOpen;
+    wsGesloten.hidden = workshopOpen;
+    if (!workshopOpen) wsBox.checked = false;
+  }
+
+  // Eerst op de klok van de bezoeker, daarna op die van de server (die beslist).
+  var nu = Date.now();
+  zetStatus(nu <= Date.parse(blok.getAttribute('data-expeditie-deadline')),
+            nu <= Date.parse(blok.getAttribute('data-workshop-deadline')));
+  fetch('/api/aanmelden/status')
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(s) { if (s && typeof s.expeditie_open === 'boolean') zetStatus(s.expeditie_open, s.workshop_open); })
+    .catch(function() {});
+
+  var velden = {
+    naam: 'af-naam', email: 'af-email', organisatie: 'af-organisatie', telefoon: 'af-telefoon',
+    rol: 'af-rol', technische_achtergrond: 'af-technisch', onderzoeksplan: 'af-plan',
+    dieetwensen: 'af-dieet', bron: 'af-bron', privacy_akkoord: 'af-privacy'
+  };
+
+  function wisFouten() {
+    Object.keys(velden).forEach(function(k) {
+      var el = document.getElementById(velden[k]);
+      var fout = document.getElementById(velden[k] + '-fout');
+      el.removeAttribute('aria-invalid');
+      if (fout) { fout.hidden = true; fout.textContent = ''; }
+    });
+    verzendfout.hidden = true;
+  }
+
+  function toonFouten(fouten) {
+    var eerste = null;
+    Object.keys(fouten).forEach(function(k) {
+      if (!velden[k]) return;
+      var el = document.getElementById(velden[k]);
+      var fout = document.getElementById(velden[k] + '-fout');
+      el.setAttribute('aria-invalid', 'true');
+      if (fout) { fout.textContent = fouten[k]; fout.hidden = false; }
+      if (!eerste) eerste = el;
+    });
+    if (eerste) eerste.focus();
+  }
+
+  function controleer(d) {
+    var f = {};
+    if (!d.naam) f.naam = 'Vul je naam in.';
+    if (!d.email) f.email = 'Vul je e-mailadres in.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) f.email = 'Vul een geldig e-mailadres in.';
+    if (!d.organisatie) f.organisatie = 'Vul je organisatie of medium in.';
+    if (!d.rol) f.rol = 'Kies je rol.';
+    if (!d.privacy_akkoord) f.privacy_akkoord = 'Ga akkoord met het gebruik van je gegevens om je aan te melden.';
+    return f;
+  }
+
+  function toonResultaat(html) {
+    form.hidden = true;
+    gesloten.hidden = true;
+    resultaatTekst.innerHTML = html;
+    resultaat.hidden = false;
+    resultaat.focus();
+    resultaat.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // De server zegt of er een bevestigingsmail wordt verstuurd (alleen als Mailgun is ingesteld).
+  function vervolg(r) {
+    return (r.bevestiging ? ' Je krijgt een bevestiging per e-mail.' : '') +
+      ' In januari sturen we het programma en de praktische informatie.';
+  }
+
+  function verzendFout() {
+    verzendfout.innerHTML = 'Er ging iets mis bij het versturen. Probeer het opnieuw of mail naar ' + mailLink() + '.';
+    verzendfout.hidden = false;
+    knop.disabled = false;
+    knop.textContent = knopLabel;
+  }
+
+  form.addEventListener('submit', function(ev) {
+    ev.preventDefault();
+    wisFouten();
+    var d = {
+      naam: form.naam.value.trim(),
+      email: form.email.value.trim(),
+      organisatie: form.organisatie.value.trim(),
+      telefoon: form.telefoon.value.trim(),
+      rol: form.rol.value,
+      workshop: !wsBlok.hidden && wsBox.checked,
+      onderzoeksplan: form.onderzoeksplan.value.trim(),
+      technische_achtergrond: form.technische_achtergrond.value.trim(),
+      dieetwensen: form.dieetwensen.value.trim(),
+      bron: form.bron.value,
+      privacy_akkoord: form.privacy_akkoord.checked,
+      website: form.website.value
+    };
+    var fouten = controleer(d);
+    if (Object.keys(fouten).length) { toonFouten(fouten); return; }
+
+    knop.disabled = true;
+    knop.textContent = 'Bezig met versturen...';
+    fetch('/api/aanmelden', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d)
+    })
+    .then(function(res) { return res.json().catch(function() { return {}; }); })
+    .then(function(r) {
+      if (r.status === 'aangemeld') {
+        if (r.workshop === 'aangemeld') {
+          toonResultaat('Je bent aangemeld voor de data/expeditie op ' + T.expeditieDag + ' en de workshop op ' + T.workshopDag + '.' + vervolg(r));
+        } else if (r.workshop === 'wachtlijst') {
+          toonResultaat('Je bent aangemeld voor de data/expeditie. De workshop zit vol, daarvoor sta je op de wachtlijst.');
+        } else {
+          toonResultaat('Je bent aangemeld voor de data/expeditie op ' + T.expeditieDag + '.' + vervolg(r));
+        }
+      } else if (r.status === 'wachtlijst') {
+        toonResultaat('De expeditie zit vol. Je staat op de wachtlijst en we mailen je zodra er een plek vrijkomt.');
+      } else if (r.status === 'al_aangemeld') {
+        toonResultaat('Met dit e-mailadres ben je al aangemeld. Wil je iets wijzigen of je afmelden, mail dan naar ' + mailLink() + '.');
+      } else if (r.status === 'gesloten') {
+        toonResultaat('Aanmelden is gesloten. Vragen? Mail naar ' + mailLink() + '.');
+      } else if (r.status === 'ongeldig' && r.fouten) {
+        knop.disabled = false;
+        knop.textContent = knopLabel;
+        toonFouten(r.fouten);
+      } else {
+        verzendFout();
+      }
+    })
+    .catch(verzendFout);
+  });
+})();
+</script>

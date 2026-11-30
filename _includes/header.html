@@ -44,7 +44,7 @@
           <button class="font-mono text-[15px] {% if is_parent_active %}text-de-purple{% else %}text-black hover:text-de-purple{% endif %} transition-colors cursor-pointer bg-transparent border-0 p-0">{{ item.label }}</button>
           <div class="hackathons-dropdown">
             {% for child in item.children %}
-            <a href="{{ child.url | relative_url }}" class="block px-5 py-3 font-mono text-[14px] {% if page.nav_id == child.page_id %}text-de-purple{% else %}text-black hover:text-de-purple{% endif %} transition-colors whitespace-nowrap">{{ child.label }}</a>
+            <a href="{{ child.url | relative_url }}" class="block px-5 py-3 font-mono text-[14px] {% if page.nav_id == child.page_id %}text-de-purple{% else %}text-black hover:text-de-purple{% endif %} transition-colors whitespace-nowrap">{{ child.label }}{% if child.config %}{{ site.data.expeditie[child.config].thema }}{% endif %}</a>
             {% endfor %}
           </div>
         </div>
@@ -71,7 +71,7 @@
               <button id="mobile-hackathons-toggle" class="font-mono text-[18px] {% if page.nav_parent == item.page_id %}text-de-purple{% else %}text-black hover:text-de-purple{% endif %} transition-colors py-4 w-full text-left bg-transparent border-0 cursor-pointer flex items-center justify-between">{{ item.label }} <span class="text-[14px] ml-2">&#9662;</span></button>
               <div id="mobile-hackathons-sub" class="{% unless page.nav_parent == item.page_id %}hidden{% endunless %} pb-3 pl-4">
                 {% for child in item.children %}
-                <a href="{{ child.url | relative_url }}" class="block font-mono text-[16px] {% if page.nav_id == child.page_id %}text-de-purple{% else %}text-black hover:text-de-purple{% endif %} transition-colors py-2">{{ child.label }}</a>
+                <a href="{{ child.url | relative_url }}" class="block font-mono text-[16px] {% if page.nav_id == child.page_id %}text-de-purple{% else %}text-black hover:text-de-purple{% endif %} transition-colors py-2">{{ child.label }}{% if child.config %}{{ site.data.expeditie[child.config].thema }}{% endif %}</a>
                 {% endfor %}
               </div>
             </div>

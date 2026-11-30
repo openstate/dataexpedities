@@ -1,0 +1,123 @@
+---
+layout: hackathon
+title: "Hackathon #2: [thema] | data/expedities"
+description: "Tweede data/expeditie op [datum] bij het CBS in [plaats]: journalisten, data-analisten en developers zoeken een verhaal in data over [thema_voluit]. Gratis, aanmelden tot en met [deadline]."
+nav_id: hackathon-2
+nav_parent: hackathons
+event_key: hackathon_2
+---
+{% assign x = site.data.expeditie %}
+{% assign e = x.expeditie %}
+{% assign w = x.workshop %}
+{% assign o = x.onderzoeksplan %}
+
+<section class="pb-8">
+  <h1 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-2">{{ e.naam }}: {{ e.thema }}</h1>
+  <p class="font-semibold text-[20px] leading-[28px] mb-6" data-open-tot="{{ e.deadline }}">Aanmelden open tot en met {{ e.deadline_tekst }}</p>
+  <p class="font-semibold text-[20px] leading-[28px] mb-6" data-gesloten-na="{{ e.deadline }}" data-display="block" style="display:none">Aanmelden is gesloten</p>
+
+  <div class="bg-de-purple-light border-l-2 border-de-purple px-4 py-3 mb-6">
+    <p class="text-base leading-[31px]"><strong class="font-semibold">{{ e.datum_tekst | capitalize }}, {{ e.inloop }}-{{ e.eind }}</strong><br>{{ e.locatie }}, {{ e.adres }}<br>Gratis, lunch en borrel inbegrepen.</p>
+  </div>
+
+  <p class="text-base leading-[31px] mb-6">Een dag lang werk je in een team met journalisten, data-analisten en CBS-experts aan een verhaal uit de cijfers. We bouwen geen app, we kraken een verhaal. Momus Media, Open State Foundation en het CBS organiseren deze tweede data/expeditie.</p>
+  <a href="#aanmelden" class="bg-de-purple text-white font-mono font-medium text-base uppercase px-6 py-3 hover:bg-black transition-colors inline-flex items-center justify-center tracking-wide" data-open-tot="{{ e.deadline }}">/AANMELDEN</a>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Het thema</h2>
+  <p class="text-base leading-[31px]">Deze keer staan {{ e.thema_voluit }} centraal. Hoe zijn inkomen en vermogen verdeeld, wie houdt de groei bij en wie niet, en waar wonen de huishoudens die langdurig van een laag inkomen rondkomen? Zes weken voor de Provinciale Statenverkiezingen van 17 maart zijn regionale verschillen een sterke invalshoek. Wil je de link leggen met wonen of energie, dan kan dat ook.</p>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Voor wie</h2>
+  <p class="text-base leading-[31px]">Onderzoeks- en datajournalisten, regionale en freelance journalisten, data-analisten en developers. Journalisten hoeven niet te kunnen programmeren: we stellen teams samen met een mix van journalistieke en technische kennis. CBS-experts denken mee, wijzen de weg naar de juiste bronnen en helpen bevindingen te controleren.</p>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">De dag</h2>
+  <p class="text-base leading-[31px]">Inloop vanaf {{ e.inloop }}, start om {{ e.start }}. Bij de opening lichten CBS-experts toe welke datasets zij aanraden. Daarna vormen we teams van vier tot vijf personen rond de onderzoeksideeën. In twee werksessies werk je toe naar een scherpe onderzoeksvraag, een eerste data-analyse en een demo van drie minuten. We sluiten af met de demo's, een nabespreking en een borrel van {{ e.borrel_start }} tot {{ e.eind }}. Het volledige programma sturen we in januari.</p>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Wat het oplevert</h2>
+  <ul class="list-disc pl-5 text-base leading-[31px]">
+    <li>Een scherpe onderzoeksvraag en een eerste data-analyse</li>
+    <li>Feedback van CBS-experts en collega's</li>
+    <li>Begeleiding richting publicatie voor teams die verder willen, van Momus en Open State</li>
+  </ul>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Stuur vooraf je onderzoeksplan in</h2>
+  <p class="text-base leading-[31px]">Heb je al een idee? Stuur dan vóór {{ o.deadline_kort }} een kort onderzoeksplan in: je vraag, wat je verwacht te vinden en welke data je denkt nodig te hebben. Een CBS-expert reageert er vooraf op, zodat je op {{ e.dag_maand }} meteen aan de slag kunt. Je kunt het plan meesturen met je aanmelding of later mailen naar <a href="mailto:{{ x.contact }}" class="text-de-purple underline">{{ x.contact }}</a>. Insturen is niet verplicht.</p>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">De data</h2>
+  <p class="text-base leading-[31px] mb-4">Een eerste selectie, die we met CBS-experts verder aanvullen:</p>
+  <ul class="list-disc pl-5 text-base leading-[31px] mb-5">
+    <li><a href="https://opendata.cbs.nl/#/CBS/nl/dataset/86131NED/table" class="text-de-purple underline">Armoede van personen; persoons- en huishoudenskenmerken, regio</a>, CBS StatLine 86131NED</li>
+    <li><a href="https://opendata.cbs.nl/#/CBS/nl/dataset/86202NED/table" class="text-de-purple underline">Laag en langdurig laag inkomen; huishoudenskenmerken, regio</a>, CBS StatLine 86202NED</li>
+    <li><a href="https://opendata.cbs.nl/#/CBS/nl/dataset/83932NED/table" class="text-de-purple underline">Inkomen van huishoudens; inkomensklassen, huishoudenskenmerken</a>, CBS StatLine 83932NED</li>
+    <li><a href="https://opendata.cbs.nl/#/CBS/nl/dataset/83834NED/table" class="text-de-purple underline">Vermogen van huishoudens; huishoudenskenmerken, vermogensbestanddelen</a>, CBS StatLine 83834NED</li>
+    <li><a href="https://www.cbs.nl/nl-nl/reeksen/publicatie/kerncijfers-wijken-en-buurten" class="text-de-purple underline">Kerncijfers wijken en buurten</a>, met inkomen per gemeente, wijk en buurt, CBS</li>
+    <li><a href="https://www.cbs.nl/nl-nl/visualisaties/monitor-brede-welvaart-en-de-sustainable-development-goals" class="text-de-purple underline">Monitor Brede Welvaart 2026</a>, verdeling van welvaart over bevolkingsgroepen, CBS</li>
+    <li><a href="https://www.cbs.nl/nl-nl/maatwerk/2026/30/monitor-energiearmoede-2019-2024" class="text-de-purple underline">Monitor Energiearmoede</a>, CBS en TNO</li>
+  </ul>
+  <p class="text-base leading-[31px]">De nieuwste armoedecijfers verschijnen naar verwachting in december. CBS-microdata zijn op de dag niet beschikbaar, omdat toegang daartoe via een aparte procedure loopt.</p>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Voorbereidende workshop</h2>
+  <p class="text-base leading-[31px]">Op {{ w.datum_kort }} geven we bij {{ w.locatie }} in {{ w.plaats }} de workshop {{ w.naam }}. De workshop wordt gegeven door datajournalisten Jan van der Burgt en Jeremy Crowlesmith. Je leert werken met AI-codeertools waarmee je in korte tijd datasets verkent, koppelt en analyseert, en hoe je kritisch blijft op wat de AI oplevert. De workshop is niet verplicht, maar wel aanbevolen voor datajournalisten, data-analisten en developers. Je meldt je aan met het formulier hieronder. <a href="{{ '/workshop' | relative_url }}" class="text-de-purple underline">Meer over de workshop</a></p>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Veelgestelde vragen</h2>
+  <div class="space-y-5">
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Moet ik kunnen programmeren?</h3>
+      <p class="text-base leading-[31px]">Nee. Als journalist breng je je onderzoeksvaardigheden en nieuwsgevoel mee, en elk team heeft een mix van journalistieke en technische kennis.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Is de workshop verplicht?</h3>
+      <p class="text-base leading-[31px]">Nee. We raden hem aan voor datajournalisten, data-analisten en developers die op de dag met AI-codeertools willen werken.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Ben ik verplicht te publiceren?</h3>
+      <p class="text-base leading-[31px]">Nee. Ideeën blijven van de bedenker. Teams maken onderling afspraken over publicatie.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Ik werk bij een concurrerend medium van een andere deelnemer. Wat nu?</h3>
+      <p class="text-base leading-[31px]">Journalisten van direct concurrerende media plaatsen we waar mogelijk in verschillende teams.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Kan ik als freelancer meedoen?</h3>
+      <p class="text-base leading-[31px]">Ja.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Wat gebeurt er met mijn onderzoeksplan?</h3>
+      <p class="text-base leading-[31px]">We delen het alleen met de CBS-experts die erop reageren. Het idee blijft van jou.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-base leading-[31px]">Wordt er gefotografeerd?</h3>
+      <p class="text-base leading-[31px]">Ja, er is een fotograaf. Wil je niet op de foto, dan kun je dat op de dag zelf aangeven en plak je een rode sticker op je naamkaartje.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pb-8">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Praktisch</h2>
+  <ul class="list-disc pl-5 text-base leading-[31px]">
+    <li>Neem je laptop mee</li>
+    <li>{{ e.plekken }} plekken, op volgorde van aanmelding. Zit de expeditie vol, dan kom je op de wachtlijst.</li>
+    <li>Aanmelden tot en met {{ e.deadline_kort }}, voor de workshop tot en met {{ w.deadline_kort }}</li>
+    <li>Kun je toch niet? Meld je af via <a href="mailto:{{ x.contact }}" class="text-de-purple underline">{{ x.contact }}</a>, dan schuift iemand van de wachtlijst door.</li>
+  </ul>
+</section>
+
+<section id="aanmelden" class="pb-6 scroll-mt-6">
+  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Aanmelden</h2>
+  {% include aanmeldformulier.html %}
+</section>

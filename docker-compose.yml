@@ -6,7 +6,12 @@ services:
     environment:
       - NOCODB_API_TOKEN=${NOCODB_API_TOKEN}
       - NOCODB_BASE_URL=${NOCODB_BASE_URL}
-      - NOCODB_TABLE_ID=${NOCODB_TABLE_ID}
+      - NOCODB_AANMELD_TABLE_ID=${NOCODB_AANMELD_TABLE_ID:-ma5b5zahs12zyh2}
+      # Bevestigingsmail (Mailgun HTTP API); leeg = geen mail
+      - MAILGUN_API_KEY=${MAILGUN_API_KEY}
+      - MAILGUN_DOMAIN=${MAILGUN_DOMAIN}
+      - MAILGUN_BASE_URL=${MAILGUN_BASE_URL}
+      - MAIL_FROM=${MAIL_FROM}
       - PORT=3000
       - SHOW_LAUNCH_PAGE=${SHOW_LAUNCH_PAGE:-OFF}
     restart: unless-stopped

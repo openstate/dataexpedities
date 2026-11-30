@@ -16,7 +16,9 @@ WORKDIR /app
 COPY api/package.json api/package-lock.json* ./api/
 RUN cd api && npm ci --omit=dev
 
-COPY api/server.js ./api/server.js
+COPY api/*.js ./api/
+# Eén bron voor data, deadlines, limieten en contact (ook gelezen door Jekyll)
+COPY _data/expeditie.json ./_data/expeditie.json
 COPY --from=builder /site/_site ./_site
 
 ENV PORT=3000

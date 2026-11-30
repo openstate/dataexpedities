@@ -3,13 +3,13 @@
     <div class="flex flex-col md:flex-row gap-10 md:gap-20">
       <div class="flex-1">
         <p class="font-mono text-de-purple text-[14px] font-medium mb-3">data/expedities</p>
-        <p class="text-[14px] leading-[22px] text-gray-400">Journalistieke hackathons met CBS data. Een initiatief van Stichting Momus, Open State Foundation en het CBS.</p>
+        <p class="text-[14px] leading-[22px] text-gray-400">Journalistieke hackathons met CBS data. Een initiatief van Momus Media, Open State Foundation en het CBS.</p>
       </div>
       <div>
         <p class="font-semibold text-[14px] mb-3">Navigatie</p>
         <nav class="flex flex-col gap-2 text-[14px] text-gray-400">
           {% for item in site.data.navigation.footer %}
-          <a href="{{ item.url | relative_url }}" class="hover:text-white transition-colors">{{ item.label }}</a>
+          <a href="{{ item.url | relative_url }}" class="hover:text-white transition-colors">{{ item.label }}{% if item.config %}{{ site.data.expeditie[item.config].thema }}{% endif %}</a>
           {% endfor %}
         </nav>
       </div>
@@ -33,7 +33,8 @@
           <img src="{{ '/assets/bzk-logo.svg' | relative_url }}" alt="Ministerie van Binnenlandse Zaken en Koninkrijksrelaties" class="hidden md:block h-[36px] w-auto">
         </a>
       </div>
-      <p class="text-[12px] text-gray-400">&copy; 2026 data/expedities &mdash; Stichting Momus, Open State Foundation, CBS</p>
+      <p class="text-[12px] text-gray-400">&copy; <span id="footer-jaar">{{ site.time | date: '%Y' }}</span> data/expedities: Momus Media, Open State Foundation, CBS</p>
+      <script>document.getElementById('footer-jaar').textContent = new Date().getFullYear();</script>
     </div>
   </div>
 </footer>
