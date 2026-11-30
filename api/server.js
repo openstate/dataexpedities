@@ -11,6 +11,7 @@ try {
 }
 
 const { verwerkAanmelding, isOpen } = require('./aanmelden');
+const { mailInstellingen } = require('./mail');
 
 // Eén bron voor data, deadlines, limieten en contactadres: _data/expeditie.json (ook gelezen door Jekyll).
 // EXPEDITIE_CONFIG wijst alleen bij tests naar een kopie met andere waarden.
@@ -29,6 +30,8 @@ const NOCODB = {
   tableId: process.env.NOCODB_AANMELD_TABLE_ID || 'ma5b5zahs12zyh2',
 };
 const NOCODB_CONFIGURED = !!(NOCODB.baseUrl && NOCODB.token);
+// Bevestigingsmail via Mailgun: alleen als MAILGUN_API_KEY en MAILGUN_DOMAIN zijn gezet (zie api/mail.js).
+const MAIL = mailInstellingen();
 
 // Alleen voor tests: simuleer de huidige tijd (ISO-tijdstip). Nooit zetten in productie.
 function nu() {
@@ -109,6 +112,7 @@ app.post('/api/aanmelden', async (req, res) => {
     config: CONFIG,
     nocodb: NOCODB_CONFIGURED ? NOCODB : null,
     nu: nu(),
+    mail: MAIL,
   });
   res.status(httpStatus).json(body);
 });
@@ -130,5 +134,7 @@ app.listen(PORT, () => {
   } else {
     console.warn('LET OP: NocoDB is NIET geconfigureerd (NOCODB_BASE_URL / NOCODB_API_TOKEN ontbreken). Aanmelden geeft een foutmelding.');
   }
+  if (MAIL) console.log(`Bevestigingsmail aan: Mailgun ${MAIL.baseUrl}, domein ${MAIL.domain}, afzender ${MAIL.from}.`);
+  else console.warn('Bevestigingsmail uit: MAILGUN_API_KEY / MAILGUN_DOMAIN niet gezet.');
   if (process.env.TEST_NOW) console.warn(`LET OP: TEST_NOW staat aan (${process.env.TEST_NOW}). Alleen voor tests.`);
 });

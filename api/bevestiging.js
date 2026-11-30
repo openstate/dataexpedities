@@ -1,7 +1,5 @@
-// Tekst van de bevestigingsmail voor expeditie 2.
-// LET OP: de site verstuurt (nog) geen mail. Deze functie levert alleen onderwerp en tekst; er is bewust
-// geen maildienst aangesloten. Zet na akkoord een verzendroute op (zie README) en daarna
-// "bevestigingsmail": true in _data/expeditie.json, zodat het formulier de bevestiging ook aankondigt.
+// Tekst van de bevestigingsmail voor expeditie 2 (onderwerp en platte tekst). Verzonden door api/mail.js
+// via de Mailgun HTTP API, zodra MAILGUN_API_KEY en MAILGUN_DOMAIN zijn gezet.
 
 function bevestigingsmail(rij, config) {
   const e = config.expeditie;

@@ -1,4 +1,5 @@
 // Aanmeldlogica voor data-expeditie 2 en de workshop.
+const { stuurBevestiging } = require('./mail');
 // Eén rij per inzending in NocoDB; tellen, dubbelcheck en deadlines gebeuren hier, server-side.
 
 // Kolomnamen in de NocoDB-tabel (titels zoals in NocoDB). Heten kolommen anders, pas dan alleen deze map aan.
@@ -15,7 +16,6 @@ const KOLOM = {
   onderzoeksplan: "Heb je al onderzoeksvragen of thema's in gedachten?",
   technische_achtergrond: 'Technische achtergrond',
   dieetwensen: 'dieetwensen',
-  geen_foto: 'geen_foto',
   bron: 'bron',
   privacy_akkoord: 'privacy_akkoord',
   editie: 'editie',
@@ -58,7 +58,6 @@ function valideer(body) {
     onderzoeksplan: tekst(body.onderzoeksplan, 10000),
     technische_achtergrond: tekst(body.technische_achtergrond, 5000),
     dieetwensen: tekst(body.dieetwensen, 500),
-    geen_foto: aan(body.geen_foto),
     bron: tekst(body.bron, 100),
     privacy_akkoord: aan(body.privacy_akkoord),
   };
@@ -111,13 +110,14 @@ function serieel(fn) {
   return p;
 }
 
-async function verwerkAanmelding(body, { config, nocodb, nu }) {
+async function verwerkAanmelding(body, { config, nocodb, nu, mail = null }) {
   body = body || {};
+  const bevestiging = !!mail;
 
   // Honeypot: ingevuld door bots. Doe alsof het gelukt is, sla niets op.
   if (tekst(body.website, 500)) {
     console.warn('Aanmelding genegeerd: honeypot ingevuld.');
-    return { httpStatus: 200, body: { status: 'aangemeld', workshop: null } };
+    return { httpStatus: 200, body: { status: 'aangemeld', workshop: null, bevestiging } };
   }
 
   const open = isOpen(config, nu);
@@ -159,7 +159,6 @@ async function verwerkAanmelding(body, { config, nocodb, nu }) {
         [KOLOM.onderzoeksplan]: data.onderzoeksplan || null,
         [KOLOM.technische_achtergrond]: data.technische_achtergrond || null,
         [KOLOM.dieetwensen]: data.dieetwensen || null,
-        [KOLOM.geen_foto]: data.geen_foto,
         [KOLOM.bron]: data.bron || null,
         [KOLOM.privacy_akkoord]: true,
         [KOLOM.editie]: editie,
@@ -172,7 +171,15 @@ async function verwerkAanmelding(body, { config, nocodb, nu }) {
     });
 
     if (uitkomst.status === 'al_aangemeld') return { httpStatus: 200, body: { status: 'al_aangemeld' } };
-    return { httpStatus: 200, body: { status: uitkomst.status, workshop: uitkomst.workshop } };
+
+    // Bevestigingsmail na het opslaan, zonder de bezoeker te laten wachten. Mislukt hij, dan blijft de aanmelding staan.
+    if (mail) {
+      const rij = { naam: data.naam, email: data.email, expeditie_status: uitkomst.status, workshop_status: uitkomst.workshop, onderzoeksplan: data.onderzoeksplan };
+      stuurBevestiging(rij, config, mail)
+        .then((id) => console.log(`Bevestigingsmail verstuurd (${uitkomst.status}) ${id}`))
+        .catch((err) => console.error('Bevestigingsmail mislukt:', err.message));
+    }
+    return { httpStatus: 200, body: { status: uitkomst.status, workshop: uitkomst.workshop, bevestiging } };
   } catch (err) {
     console.error('Aanmelding mislukt:', err.message);
     return { httpStatus: 500, body: { status: 'fout' } };

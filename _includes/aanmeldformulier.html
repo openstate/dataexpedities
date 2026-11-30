@@ -117,7 +117,7 @@
           <p class="field-error" id="af-rol-fout" hidden></p>
         </div>
         <div>
-          <label class="field-label" for="af-technisch">Ervaring met data-analyse, programmeertalen of AI-codeertools</label>
+          <label class="field-label" for="af-technisch">Ervaring met data-analyse, programmeren en AI coding tools</label>
           <textarea id="af-technisch" name="technische_achtergrond" rows="4" maxlength="5000" aria-describedby="af-technisch-fout"></textarea>
           <p class="field-error" id="af-technisch-fout" hidden></p>
         </div>
@@ -130,9 +130,9 @@
         <div id="af-workshop-blok">
           <div class="flex items-start gap-3">
             <input type="checkbox" id="af-workshop" name="workshop" value="ja" aria-describedby="af-workshop-hint">
-            <label for="af-workshop" class="text-base leading-[28px] font-semibold">Ik doe ook mee aan de workshop op {{ w.dag_maand }}</label>
+            <label for="af-workshop" class="text-base leading-[28px] font-semibold">Ik doe ook mee aan de workshop op {{ w.datum_kort }}, {{ w.start }}-{{ w.eind }}</label>
           </div>
-          <p class="field-hint pl-8" id="af-workshop-hint">Aanbevolen voor datajournalisten, data-analisten en developers. <a href="{{ '/workshop' | relative_url }}" class="text-de-purple underline">Over de workshop</a></p>
+          <p class="field-hint pl-8" id="af-workshop-hint">{{ w.locatie }}, {{ w.plaats }}. Aanbevolen voor datajournalisten, data-analisten en developers. <a href="{{ '/workshop' | relative_url }}" target="_blank" rel="noopener" class="text-de-purple underline whitespace-nowrap">Over de workshop<svg class="inline-block w-3.5 h-3.5 ml-1 -mt-0.5 align-middle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7 9M11.5 9.5v3.5a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.5"/></svg><span class="sr-only"> (opent in een nieuw tabblad)</span></a></p>
         </div>
         <p id="af-workshop-gesloten" class="text-base leading-[28px]" hidden>Aanmelden voor de workshop is gesloten.</p>
       </div>
@@ -155,10 +155,6 @@
           <label class="field-label" for="af-dieet">Dieetwensen</label>
           <input type="text" id="af-dieet" name="dieetwensen" maxlength="500" aria-describedby="af-dieet-fout">
           <p class="field-error" id="af-dieet-fout" hidden></p>
-        </div>
-        <div class="flex items-start gap-3">
-          <input type="checkbox" id="af-geen-foto" name="geen_foto" value="ja">
-          <label for="af-geen-foto" class="text-base leading-[28px]">Ik wil liever niet op foto's</label>
         </div>
         <div>
           <label class="field-label" for="af-bron">Hoe heb je van de data-expeditie gehoord?</label>
@@ -214,8 +210,7 @@
   var T = {
     contact: {{ x.contact | jsonify }},
     expeditieDag: {{ e.datum_kort | jsonify }},
-    workshopDag: {{ w.datum_kort | jsonify }},
-    bevestigingsmail: {{ x.bevestigingsmail | jsonify }}
+    workshopDag: {{ w.datum_kort | jsonify }}
   };
   var blok = document.getElementById('aanmeld-blok');
   var form = document.getElementById('aanmeldformulier');
@@ -299,8 +294,9 @@
     resultaat.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function vervolg() {
-    return (T.bevestigingsmail ? ' Je krijgt een bevestiging per e-mail.' : '') +
+  // De server zegt of er een bevestigingsmail wordt verstuurd (alleen als Mailgun is ingesteld).
+  function vervolg(r) {
+    return (r.bevestiging ? ' Je krijgt een bevestiging per e-mail.' : '') +
       ' In januari sturen we het programma en de praktische informatie.';
   }
 
@@ -324,7 +320,6 @@
       onderzoeksplan: form.onderzoeksplan.value.trim(),
       technische_achtergrond: form.technische_achtergrond.value.trim(),
       dieetwensen: form.dieetwensen.value.trim(),
-      geen_foto: form.geen_foto.checked,
       bron: form.bron.value,
       privacy_akkoord: form.privacy_akkoord.checked,
       website: form.website.value
@@ -343,11 +338,11 @@
     .then(function(r) {
       if (r.status === 'aangemeld') {
         if (r.workshop === 'aangemeld') {
-          toonResultaat('Je bent aangemeld voor de data-expeditie op ' + T.expeditieDag + ' en de workshop op ' + T.workshopDag + '.' + vervolg());
+          toonResultaat('Je bent aangemeld voor de data-expeditie op ' + T.expeditieDag + ' en de workshop op ' + T.workshopDag + '.' + vervolg(r));
         } else if (r.workshop === 'wachtlijst') {
           toonResultaat('Je bent aangemeld voor de data-expeditie. De workshop zit vol, daarvoor sta je op de wachtlijst.');
         } else {
-          toonResultaat('Je bent aangemeld voor de data-expeditie op ' + T.expeditieDag + '.' + vervolg());
+          toonResultaat('Je bent aangemeld voor de data-expeditie op ' + T.expeditieDag + '.' + vervolg(r));
         }
       } else if (r.status === 'wachtlijst') {
         toonResultaat('De expeditie zit vol. Je staat op de wachtlijst en we mailen je zodra er een plek vrijkomt.');

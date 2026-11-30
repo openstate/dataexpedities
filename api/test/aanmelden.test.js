@@ -56,9 +56,31 @@ function startNocodb() {
   });
 }
 
+// ---- Nagebootste Mailgun (HTTP API) ----
+const mg = { verzoeken: [], faal: false };
+let mailgun;
+let mailgunUrl;
+function startMailgun() {
+  return new Promise((resolve) => {
+    mailgun = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        mg.verzoeken.push({ pad: req.url, auth: req.headers.authorization, velden: Object.fromEntries(new URLSearchParams(body)) });
+        res.writeHead(mg.faal ? 401 : 200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(mg.faal ? { message: 'Invalid private key' } : { id: '<test@mailgun>', message: 'Queued. Thank you.' }));
+      });
+    });
+    mailgun.listen(0, '127.0.0.1', () => { mailgunUrl = `http://127.0.0.1:${mailgun.address().port}`; resolve(); });
+  });
+}
+async function wachtOpMail(aantal) {
+  for (let i = 0; i < 40 && mg.verzoeken.length < aantal; i++) await new Promise((ok) => setTimeout(ok, 50));
+}
+
 // ---- Site-server met eigen config (limieten) en gesimuleerde tijd ----
 const servers = [];
-async function startSite({ limiet, workshopLimiet, nu } = {}) {
+async function startSite({ limiet, workshopLimiet, nu, mail } = {}) {
   const cfg = JSON.parse(JSON.stringify(BASIS_CONFIG));
   if (limiet !== undefined) cfg.expeditie.limiet = limiet;
   if (workshopLimiet !== undefined) cfg.workshop.limiet = workshopLimiet;
@@ -70,6 +92,8 @@ async function startSite({ limiet, workshopLimiet, nu } = {}) {
     NOCODB_BASE_URL: nocodbUrl, NOCODB_API_TOKEN: TOKEN, NOCODB_AANMELD_TABLE_ID: TABEL,
     TEST_NOW: nu || '2026-12-01T12:00:00+01:00',
   };
+  for (const k of ['MAILGUN_API_KEY', 'MAILGUN_DOMAIN', 'MAILGUN_BASE_URL', 'MAIL_FROM']) delete env[k];
+  if (mail) Object.assign(env, { MAILGUN_API_KEY: 'key-test-123', MAILGUN_DOMAIN: 'email.example.org', MAILGUN_BASE_URL: mailgunUrl });
   const proc = spawn(process.execPath, [path.join(ROOT, 'api', 'server.js')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = [];
   proc.stderr.on('data', (d) => log.push(String(d)));
@@ -93,14 +117,14 @@ async function post(site, body) {
   return { code: res.status, body: await res.json() };
 }
 
-before(startNocodb);
-after(() => { servers.forEach((p) => p.kill()); nocodb.close(); });
+before(async () => { await startNocodb(); await startMailgun(); });
+after(() => { servers.forEach((p) => p.kill()); nocodb.close(); mailgun.close(); });
 
 test('gewone aanmelding: aangemeld, één rij met systeemvelden', async () => {
   db.rijen = [];
   const site = await startSite();
   const r = await post(site, aanmelding());
-  assert.deepEqual(r, { code: 200, body: { status: 'aangemeld', workshop: null } });
+  assert.deepEqual(r, { code: 200, body: { status: 'aangemeld', workshop: null, bevestiging: false } });
   assert.equal(db.rijen.length, 1);
   const rij = db.rijen[0];
   assert.equal(rij[K.editie], 'expeditie-2');
@@ -115,11 +139,10 @@ test('gewone aanmelding: aangemeld, één rij met systeemvelden', async () => {
 test('aanmelding met workshop: beide aangemeld', async () => {
   db.rijen = [];
   const site = await startSite();
-  const r = await post(site, aanmelding({ workshop: true, onderzoeksplan: 'Vraag', geen_foto: true, bron: 'CBS' }));
-  assert.deepEqual(r.body, { status: 'aangemeld', workshop: 'aangemeld' });
+  const r = await post(site, aanmelding({ workshop: true, onderzoeksplan: 'Vraag', bron: 'CBS' }));
+  assert.deepEqual(r.body, { status: 'aangemeld', workshop: 'aangemeld', bevestiging: false });
   assert.equal(db.rijen[0][K.workshop], true);
   assert.equal(db.rijen[0][K.workshop_status], 'aangemeld');
-  assert.equal(db.rijen[0][K.geen_foto], true);
   assert.equal(db.rijen[0][K.bron], 'CBS');
 });
 
@@ -146,7 +169,7 @@ test('volle expeditie: wachtlijst, ook voor de workshop', async () => {
   const site = await startSite({ limiet: 1 });
   assert.equal((await post(site, aanmelding({ email: 'test+1@example.org' }))).body.status, 'aangemeld');
   const r = await post(site, aanmelding({ email: 'test+2@example.org', workshop: true }));
-  assert.deepEqual(r.body, { status: 'wachtlijst', workshop: 'wachtlijst' });
+  assert.deepEqual(r.body, { status: 'wachtlijst', workshop: 'wachtlijst', bevestiging: false });
   assert.equal(db.rijen[1][K.expeditie_status], 'wachtlijst');
   assert.equal(db.rijen[1][K.workshop_status], 'wachtlijst');
 });
@@ -156,7 +179,7 @@ test('volle workshop: expeditie aangemeld, workshop wachtlijst', async () => {
   const site = await startSite({ workshopLimiet: 1 });
   assert.equal((await post(site, aanmelding({ email: 'test+1@example.org', workshop: true }))).body.workshop, 'aangemeld');
   const r = await post(site, aanmelding({ email: 'test+2@example.org', workshop: true }));
-  assert.deepEqual(r.body, { status: 'aangemeld', workshop: 'wachtlijst' });
+  assert.deepEqual(r.body, { status: 'aangemeld', workshop: 'wachtlijst', bevestiging: false });
 });
 
 test('gelijktijdige aanmeldingen krijgen niet allebei de laatste plek', async () => {
@@ -173,7 +196,7 @@ test('na de workshopdeadline: workshop genegeerd, status zegt workshop dicht', a
   const status = await (await fetch(`${site.url}/api/aanmelden/status`)).json();
   assert.deepEqual(status, { expeditie_open: true, workshop_open: false });
   const r = await post(site, aanmelding({ workshop: true }));
-  assert.deepEqual(r.body, { status: 'aangemeld', workshop: null });
+  assert.deepEqual(r.body, { status: 'aangemeld', workshop: null, bevestiging: false });
   assert.equal(db.rijen[0][K.workshop], false);
 });
 
@@ -207,7 +230,7 @@ test('honeypot: lijkt gelukt, niets opgeslagen', async () => {
   db.rijen = [];
   const site = await startSite();
   const r = await post(site, aanmelding({ website: 'https://spam.example' }));
-  assert.deepEqual(r.body, { status: 'aangemeld', workshop: null });
+  assert.deepEqual(r.body, { status: 'aangemeld', workshop: null, bevestiging: false });
   assert.equal(db.rijen.length, 0);
 });
 
@@ -270,4 +293,63 @@ test('bevestigingsmail: varianten volgen de status', () => {
   const d = bevestigingsmail({ ...basis, expeditie_status: 'wachtlijst' }, BASIS_CONFIG);
   assert.equal(d.onderwerp, 'Je staat op de wachtlijst voor de data-expeditie op 3 februari');
   for (const m of [a, b, c, d]) assert.doesNotMatch(m.onderwerp + m.tekst, /[–—!]/);
+});
+
+test('Mailgun ingesteld: bevestiging via de HTTP API, met Reply-To en zonder tracking', async () => {
+  db.rijen = []; mg.verzoeken = [];
+  const site = await startSite({ mail: true });
+  const r = await post(site, aanmelding({ workshop: true }));
+  assert.deepEqual(r.body, { status: 'aangemeld', workshop: 'aangemeld', bevestiging: true });
+  await wachtOpMail(1);
+  assert.equal(mg.verzoeken.length, 1);
+  const v = mg.verzoeken[0];
+  assert.equal(v.pad, '/v3/email.example.org/messages');
+  assert.equal(v.auth, 'Basic ' + Buffer.from('api:key-test-123').toString('base64'));
+  assert.equal(v.velden.to, 'test+1@example.org');
+  assert.equal(v.velden.from, 'data/expedities <dataexpedities@email.example.org>');
+  assert.equal(v.velden['h:Reply-To'], BASIS_CONFIG.contact);
+  assert.equal(v.velden['o:tracking'], 'no');
+  assert.equal(v.velden.subject, 'Je aanmelding voor de data-expeditie op 3 februari');
+  assert.match(v.velden.text, /^Hoi TEST Claude,/);
+  assert.match(v.velden.text, /Je bent ook aangemeld voor de workshop/);
+  assert.match(site.log.join(''), /Bevestigingsmail aan: Mailgun/);
+});
+
+test('Mailgun: wachtlijstmail bij volle expeditie; geen mail bij dubbel, honeypot of gesloten', async () => {
+  db.rijen = []; mg.verzoeken = [];
+  const site = await startSite({ mail: true, limiet: 0 });
+  const r = await post(site, aanmelding());
+  assert.deepEqual(r.body, { status: 'wachtlijst', workshop: null, bevestiging: true });
+  await wachtOpMail(1);
+  assert.equal(mg.verzoeken[0].velden.subject, 'Je staat op de wachtlijst voor de data-expeditie op 3 februari');
+  await post(site, aanmelding());
+  await post(site, aanmelding({ email: 'test+9@example.org', website: 'spam' }));
+  const dicht = await startSite({ mail: true, nu: '2027-01-23T00:00:30+01:00' });
+  await post(dicht, aanmelding({ email: 'test+8@example.org' }));
+  await new Promise((ok) => setTimeout(ok, 300));
+  assert.equal(mg.verzoeken.length, 1);
+});
+
+test('Mailgun-fout: aanmelding blijft staan, fout gelogd zonder sleutel', async () => {
+  db.rijen = []; mg.verzoeken = []; mg.faal = true;
+  const site = await startSite({ mail: true });
+  const r = await post(site, aanmelding());
+  await wachtOpMail(1);
+  await new Promise((ok) => setTimeout(ok, 100));
+  mg.faal = false;
+  assert.deepEqual(r.body, { status: 'aangemeld', workshop: null, bevestiging: true });
+  assert.equal(db.rijen.length, 1);
+  const log = site.log.join('');
+  assert.match(log, /Bevestigingsmail mislukt: Mailgun 401/);
+  assert.doesNotMatch(log, /key-test-123/);
+});
+
+test('zonder Mailgun: geen mail en het formulier belooft er geen', async () => {
+  db.rijen = []; mg.verzoeken = [];
+  const site = await startSite();
+  const r = await post(site, aanmelding());
+  assert.equal(r.body.bevestiging, false);
+  await new Promise((ok) => setTimeout(ok, 200));
+  assert.equal(mg.verzoeken.length, 0);
+  assert.match(site.log.join(''), /Bevestigingsmail uit/);
 });
