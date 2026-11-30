@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { bevestigingsmail } = require('../bevestiging');
+const { KOLOM: K } = require('../aanmelden');
 
 const ROOT = path.join(__dirname, '..', '..');
 const BASIS_CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, '_data', 'expeditie.json'), 'utf8'));
@@ -102,12 +103,13 @@ test('gewone aanmelding: aangemeld, één rij met systeemvelden', async () => {
   assert.deepEqual(r, { code: 200, body: { status: 'aangemeld', workshop: null } });
   assert.equal(db.rijen.length, 1);
   const rij = db.rijen[0];
-  assert.equal(rij.editie, 'expeditie-2');
-  assert.equal(rij.expeditie_status, 'aangemeld');
-  assert.equal(rij.workshop_status, null);
-  assert.equal(rij.workshop, false);
-  assert.equal(rij.privacy_akkoord, true);
-  assert.equal(rij.naam, 'TEST Claude');
+  assert.equal(rij[K.editie], 'expeditie-2');
+  assert.equal(rij[K.expeditie_status], 'aangemeld');
+  assert.equal(rij[K.workshop_status], null);
+  assert.equal(rij[K.workshop], false);
+  assert.equal(rij[K.privacy_akkoord], true);
+  assert.equal(rij[K.naam], 'TEST Claude');
+  assert.equal(rij[K.hackathon], true);
 });
 
 test('aanmelding met workshop: beide aangemeld', async () => {
@@ -115,10 +117,10 @@ test('aanmelding met workshop: beide aangemeld', async () => {
   const site = await startSite();
   const r = await post(site, aanmelding({ workshop: true, onderzoeksplan: 'Vraag', geen_foto: true, bron: 'CBS' }));
   assert.deepEqual(r.body, { status: 'aangemeld', workshop: 'aangemeld' });
-  assert.equal(db.rijen[0].workshop, true);
-  assert.equal(db.rijen[0].workshop_status, 'aangemeld');
-  assert.equal(db.rijen[0].geen_foto, true);
-  assert.equal(db.rijen[0].bron, 'CBS');
+  assert.equal(db.rijen[0][K.workshop], true);
+  assert.equal(db.rijen[0][K.workshop_status], 'aangemeld');
+  assert.equal(db.rijen[0][K.geen_foto], true);
+  assert.equal(db.rijen[0][K.bron], 'CBS');
 });
 
 test('dubbele aanmelding (hoofdletters en spaties): geen nieuwe rij, niets overschreven', async () => {
@@ -128,12 +130,12 @@ test('dubbele aanmelding (hoofdletters en spaties): geen nieuwe rij, niets overs
   const r = await post(site, aanmelding({ email: ' TEST+1@Example.org ', naam: 'Ander', workshop: false }));
   assert.deepEqual(r.body, { status: 'al_aangemeld' });
   assert.equal(db.rijen.length, 1);
-  assert.equal(db.rijen[0].naam, 'TEST Claude');
-  assert.equal(db.rijen[0].workshop_status, 'aangemeld');
+  assert.equal(db.rijen[0][K.naam], 'TEST Claude');
+  assert.equal(db.rijen[0][K.workshop_status], 'aangemeld');
 });
 
 test('andere editie telt niet mee en blokkeert niet', async () => {
-  db.rijen = [{ Id: 999, editie: null, email: 'test+1@example.org', expeditie_status: 'aangemeld' }];
+  db.rijen = [{ Id: 999, [K.editie]: null, [K.email]: 'test+1@example.org', [K.expeditie_status]: 'aangemeld' }];
   const site = await startSite({ limiet: 1 });
   const r = await post(site, aanmelding());
   assert.equal(r.body.status, 'aangemeld');
@@ -145,8 +147,8 @@ test('volle expeditie: wachtlijst, ook voor de workshop', async () => {
   assert.equal((await post(site, aanmelding({ email: 'test+1@example.org' }))).body.status, 'aangemeld');
   const r = await post(site, aanmelding({ email: 'test+2@example.org', workshop: true }));
   assert.deepEqual(r.body, { status: 'wachtlijst', workshop: 'wachtlijst' });
-  assert.equal(db.rijen[1].expeditie_status, 'wachtlijst');
-  assert.equal(db.rijen[1].workshop_status, 'wachtlijst');
+  assert.equal(db.rijen[1][K.expeditie_status], 'wachtlijst');
+  assert.equal(db.rijen[1][K.workshop_status], 'wachtlijst');
 });
 
 test('volle workshop: expeditie aangemeld, workshop wachtlijst', async () => {
@@ -172,7 +174,7 @@ test('na de workshopdeadline: workshop genegeerd, status zegt workshop dicht', a
   assert.deepEqual(status, { expeditie_open: true, workshop_open: false });
   const r = await post(site, aanmelding({ workshop: true }));
   assert.deepEqual(r.body, { status: 'aangemeld', workshop: null });
-  assert.equal(db.rijen[0].workshop, false);
+  assert.equal(db.rijen[0][K.workshop], false);
 });
 
 test('op de workshopdeadline zelf (23:59) nog open', async () => {

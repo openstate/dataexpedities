@@ -24,8 +24,9 @@ const SITE_DIR = process.env.SITE_DIR || path.join(__dirname, '..', '_site');
 const NOCODB = {
   baseUrl: (process.env.NOCODB_BASE_URL || '').replace(/\/+$/, ''),
   token: process.env.NOCODB_API_TOKEN || '',
-  // Tabel voor alle aanmeldingen van expeditie 2 en de workshop, inclusief wachtlijst.
-  tableId: process.env.NOCODB_AANMELD_TABLE_ID || 'vw1hha8mkdy52hm6',
+  // Tabel voor alle aanmeldingen van expeditie 2 en de workshop, inclusief wachtlijst
+  // ("Inschrijvingen Hackathon november 2026 copy", standaardview vw1hha8mkdy52hm6).
+  tableId: process.env.NOCODB_AANMELD_TABLE_ID || 'ma5b5zahs12zyh2',
 };
 const NOCODB_CONFIGURED = !!(NOCODB.baseUrl && NOCODB.token);
 

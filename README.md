@@ -87,7 +87,7 @@ Copy `.env.example` to `.env` and fill in:
 |----------|-------------|
 | `NOCODB_API_TOKEN` | NocoDB API token for registration storage |
 | `NOCODB_BASE_URL` | NocoDB instance URL (required) |
-| `NOCODB_AANMELD_TABLE_ID` | NocoDB table for expedition 2 registrations (default `vw1hha8mkdy52hm6`) |
+| `NOCODB_AANMELD_TABLE_ID` | NocoDB table for expedition 2 registrations (default `ma5b5zahs12zyh2`, view `vw1hha8mkdy52hm6`) |
 | `TEST_NOW` | Tests only: simulate the current time (ISO with offset). Never set in production |
 | `PORT` | Server port (default: 3000) |
 | `SHOW_LAUNCH_PAGE` | Set to `ON` to show splash page with OG image only |

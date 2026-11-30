@@ -1,16 +1,19 @@
 // Aanmeldlogica voor data-expeditie 2 en de workshop.
 // Eén rij per inzending in NocoDB; tellen, dubbelcheck en deadlines gebeuren hier, server-side.
 
-// Kolomnamen in de NocoDB-tabel. Heten kolommen in de tabel anders, pas dan alleen deze map aan.
+// Kolomnamen in de NocoDB-tabel (titels zoals in NocoDB). Heten kolommen anders, pas dan alleen deze map aan.
+// Bestaande kolommen in "Inschrijvingen Hackathon november 2026 copy" (ma5b5zahs12zyh2) staan met hun huidige titel;
+// de kolommen met een kleine letter bestonden op 2026-11-30 nog niet en moeten eerst worden aangemaakt.
 const KOLOM = {
-  naam: 'naam',
-  email: 'email',
-  organisatie: 'organisatie',
-  rol: 'rol',
+  naam: 'Naam',
+  email: 'Email',
+  organisatie: 'Organisatie / Medium',
+  rol: 'Rol',
   telefoon: 'telefoon',
-  workshop: 'workshop',
-  onderzoeksplan: 'onderzoeksplan',
-  technische_achtergrond: 'technische_achtergrond',
+  workshop: 'Deelname workshop #2',
+  hackathon: 'Deelname hackathon #2',
+  onderzoeksplan: "Heb je al onderzoeksvragen of thema's in gedachten?",
+  technische_achtergrond: 'Technische achtergrond',
   dieetwensen: 'dieetwensen',
   geen_foto: 'geen_foto',
   bron: 'bron',
@@ -152,6 +155,7 @@ async function verwerkAanmelding(body, { config, nocodb, nu }) {
         [KOLOM.rol]: data.rol,
         [KOLOM.telefoon]: data.telefoon || null,
         [KOLOM.workshop]: workshopGevraagd,
+        [KOLOM.hackathon]: true,
         [KOLOM.onderzoeksplan]: data.onderzoeksplan || null,
         [KOLOM.technische_achtergrond]: data.technische_achtergrond || null,
         [KOLOM.dieetwensen]: data.dieetwensen || null,
