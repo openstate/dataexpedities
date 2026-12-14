@@ -1,17 +1,32 @@
 ---
 layout: page
-title: "Workshop — data/expedities"
-description: "Workshop Machine-Accelerated Investigation: leer AI-tools inzetten om sneller van idee naar werkende code te komen. Onderdeel van het hackathon-programma."
+title: "Workshop: [workshop_naam] | data/expedities"
+description: "Workshop [workshop_naam] ([workshop_ondertitel]) op [workshop_datum] in [workshop_plaats]: leer met AI-codeertools in korte tijd datasets verkennen, koppelen en analyseren. Ter voorbereiding op de data/expeditie van [dag_maand]."
 nav_id: workshop
+# Blokken van een uur vanaf de begintijd in _data/expeditie.json; ze schuiven mee als die tijd verandert.
+programma:
+  - titel: "Methodiek in de praktijk"
+    tekst: "Live demo waarin we een werkende tool bouwen."
+  - titel: "Zelf aan de slag"
+    tekst: "Een oefening op CBS-data, individueel en met begeleiding."
+  - titel: "Teamoefening"
+    tekst: "Een complexere uitdaging in kleine teams."
+  - titel: "Terugkoppeling en tips"
+    tekst: "Terugkoppeling, verantwoord gebruik en tips voor de expeditie."
 ---
+{% assign x = site.data.expeditie %}
+{% assign w = x.workshop %}
+{% assign start_uur = w.start | split: ':' | first | plus: 0 %}
+{% assign start_min = w.start | split: ':' | last %}
 
 <!-- Section: Workshop title + intro -->
 <section class="pt-14 pb-6">
-  <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Workshop: Machine-Accelerated Investigation</h2>
-  <h3 class="font-semibold text-[18px] leading-[28px] mb-4">De traditionele hackathon-dynamiek: goed idee, te weinig tijd</h3>
+  <h1 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-2">Workshop: {{ w.naam }}</h1>
+  <p class="font-semibold text-[20px] leading-[28px] mb-8">{{ w.ondertitel }}</p>
+  <h2 class="font-semibold text-[18px] leading-[28px] mb-4">De traditionele hackathon-dynamiek: goed idee, te weinig tijd</h2>
   <p class="text-base leading-[31px] mb-6">Je hebt een scherpe onderzoeksvraag. Je ziet precies welke data je nodig hebt en hoe je die zou kunnen ontsluiten. Maar de implementatie kost te veel tijd. Ambitieuze concepten sneuvelen omdat de uren opraken.</p>
   <p class="text-base leading-[31px] mb-6">Met Machine-Accelerated Investigation verandert dat. In plaats van zelf elke regel code te schrijven, beschrijf je wat je nodig hebt en AI genereert de implementatie. Jij levert het journalistieke oordeel en de kritische blik, AI levert de code. Binnen enkele minuten heb je een werkende scraper, data-analyse of zelfs een interactieve visualisatie.</p>
-  <p class="text-base leading-[31px]">Deze workshop bereidt je voor op die manier van werken. Hij maakt deel uit van het hackathon-programma.</p>
+  <p class="text-base leading-[31px]">Deze workshop bereidt je voor op die manier van werken. Hij maakt deel uit van het hackathon-programma. De workshop wordt gegeven door datajournalisten Jan van der Burgt en Jeremy Crowlesmith.</p>
 </section>
 
 <!-- Section: Wat leer je -->
@@ -33,7 +48,7 @@ nav_id: workshop
   </ul>
 
   <p class="font-semibold text-base leading-[31px] mb-2">Verantwoord gebruik:</p>
-  <p class="text-base leading-[31px]">AI is gereedschap, geen vervanging. Jij blijft verantwoordelijk voor de journalistieke keuzes, de interpretatie van data en de controle op de output. De workshop leert je hoe je die balans houdt.</p>
+  <p class="text-base leading-[31px]">AI is gereedschap, geen vervanging. Jij blijft verantwoordelijk voor de journalistieke keuzes, de interpretatie van data en de controle op de output. De workshop leert je hoe je die balans houdt. We staan ook stil bij de keerzijden van AI, zoals energieverbruik, afhankelijkheid van een paar grote techbedrijven en de vraag wat je wel en niet aan AI overlaat.</p>
 </section>
 
 <!-- Section: Programma -->
@@ -41,40 +56,31 @@ nav_id: workshop
   <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Programma</h2>
 
   <div class="mb-6">
-    <p class="text-base leading-[31px]"><strong class="font-semibold">Datum:</strong> 10 april 2026, 10:00&ndash;14:00</p>
-    <p class="text-base leading-[31px]"><strong class="font-semibold">Locatie:</strong> Open State Foundation, Amsterdam</p>
-    <p class="text-base leading-[31px] mb-6"><strong class="font-semibold">Facilitatoren:</strong> Jan van der Burgt (Open State Foundation) en Jeremy Crowlesmith (datajournalist en AI-developer)</p>
+    <p class="text-base leading-[31px]"><strong class="font-semibold">Datum:</strong> {{ w.datum_tekst }}, {{ w.start }}-{{ w.eind }}</p>
+    <p class="text-base leading-[31px]"><strong class="font-semibold">Locatie:</strong> {{ w.locatie }}, {{ w.adres }}, {{ w.adres_detail }}</p>
+    <p class="text-base leading-[31px]">Bereikbaar met bus 22 vanaf Amsterdam Centraal (halte Kattenburgerplein) of in ongeveer tien minuten op de fiets. Parkeren in de buurt is lastig.</p>
+    <p class="text-base leading-[31px] mt-4 mb-6"><strong class="font-semibold">Facilitatoren:</strong> Jan van der Burgt (datajournalist en trainer) en Jeremy Crowlesmith (datajournalist en AI-developer)</p>
   </div>
 
   <div class="space-y-5">
+    {% for blok in page.programma %}
+    {% assign van = start_uur | plus: forloop.index0 %}
+    {% assign tot = van | plus: 1 %}
     <div>
-      <p class="font-semibold text-base leading-[31px]">10:00&ndash;11:00 | Methodiek in de praktijk</p>
-      <p class="text-base leading-[31px]">Live demonstratie waarin we een werkende tool bouwen. Je ziet precies hoe de interactie met AI verloopt, welke prompts werken en hoe je itereert.</p>
+      <p class="font-semibold text-base leading-[31px]">{% if van < 10 %}0{% endif %}{{ van }}:{{ start_min }}-{% if tot < 10 %}0{% endif %}{{ tot }}:{{ start_min }} | {{ blok.titel }}</p>
+      <p class="text-base leading-[31px]">{{ blok.tekst }}</p>
     </div>
-    <div>
-      <p class="font-semibold text-base leading-[31px]">11:00&ndash;12:00 | Zelf aan de slag</p>
-      <p class="text-base leading-[31px]">Je past de methodiek toe op een voorbeeldopdracht. Individueel, met begeleiding.</p>
-    </div>
-    <div>
-      <p class="font-semibold text-base leading-[31px]">12:00&ndash;13:00 | Teamoefening</p>
-      <p class="text-base leading-[31px]">In kleine teams werk je aan een complexere uitdaging die lijkt op wat je tijdens de hackathon kunt tegenkomen.</p>
-    </div>
-    <div>
-      <p class="font-semibold text-base leading-[31px]">13:00&ndash;14:00 | Terugkoppeling en tips</p>
-      <p class="text-base leading-[31px]">Bespreking van wat werkte, wat niet, en concrete strategie&euml;n voor de hackathon.</p>
-    </div>
+    {% endfor %}
   </div>
 </section>
 
 <!-- Section: Tools en voorbereiding -->
 <section class="pt-10 pb-6">
   <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Tools en voorbereiding</h2>
-  <p class="text-base leading-[31px] mb-6">We werken met agentic coding tools zoals OpenCode, Claude Code en Cursor. Je hoeft deze niet vooraf te installeren, maar het helpt als je er al mee hebt ge&euml;xperimenteerd.</p>
-  <p class="font-semibold text-base leading-[31px] mb-2">Benodigdheden:</p>
-  <ul class="list-disc pl-5 text-base leading-[31px]">
-    <li>Laptop met internetverbinding</li>
-    <li>Nieuwsgierigheid naar wat mogelijk is</li>
-  </ul>
+  <p class="text-base leading-[31px] mb-6">We werken met AI-codeertools zoals Kilo Code in VS Code, OpenCode en Claude Code. Installeren doen we samen op locatie.</p>
+  <p class="font-semibold text-base leading-[31px] mb-2">Meenemen:</p>
+  <p class="text-base leading-[31px] mb-6">Een laptop waarop je zelf software mag installeren. Werklaptops met beperkte rechten werken vaak niet. Installeer vooraf Git. Op een Mac vraagt dat de Xcode Command Line Tools, en dat kan lang duren.</p>
+  <p class="text-base leading-[31px]">Er is koffie en iets kleins.</p>
 </section>
 
 <!-- Section: Waarom dit relevant is -->
@@ -87,6 +93,9 @@ nav_id: workshop
 <!-- Section: Aanmelden -->
 <section class="pt-10 pb-6">
   <h2 class="font-mono font-medium text-de-purple text-[25px] leading-[31px] mb-4">Aanmelden</h2>
-  <p class="text-base leading-[31px] mb-6">Bij je aanmelding voor de hackathon geef je aan dat je aan de workshop deelneemt.</p>
-  <a href="{{ '/aanmeldformulier' | relative_url }}" class="bg-black text-white font-mono font-medium text-base uppercase px-4 py-[9px] hover:bg-de-purple transition-colors inline-flex items-center justify-center tracking-wide">/AANMELDEN</a>
+  <div data-open-tot="{{ w.deadline }}">
+    <p class="text-base leading-[31px] mb-6">Je meldt je aan voor de workshop met het formulier van de expeditie, tot en met {{ w.deadline_kort }}. Er is een beperkt aantal plekken. De workshop is niet verplicht.</p>
+    <a href="{{ '/hackathon-2#aanmelden' | relative_url }}" class="bg-black text-white font-mono font-medium text-base uppercase px-4 py-[9px] hover:bg-de-purple transition-colors inline-flex items-center justify-center tracking-wide">/AANMELDEN</a>
+  </div>
+  <p class="text-base leading-[31px]" data-gesloten-na="{{ w.deadline }}" data-display="block" style="display:none">Aanmelden voor de workshop is gesloten.</p>
 </section>

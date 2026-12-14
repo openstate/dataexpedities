@@ -6,6 +6,8 @@ baseurl: ""
 permalink: pretty
 
 exclude:
+  - README.md
+  - .claude
   - Gemfile
   - Gemfile.lock
   - node_modules

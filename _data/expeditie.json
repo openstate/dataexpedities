@@ -1,0 +1,61 @@
+{
+  "_uitleg": "Enige bron voor data, tijden, deadlines, limieten en de contactadressen van data/expeditie 2 (contact: organisatie, afmeldingen, onderzoeksplannen; contact_inhoud: vragen over AI en datajournalistiek). De bevestigingsmail komt van mail_afzender_naam <contact> en is ondertekend door mail_ondertekening. De Jekyll-site leest dit als site.data.expeditie, de server (api/server.js) leest hetzelfde bestand. Deadlines zijn tijdstippen in Europe/Amsterdam, met de offset erbij (januari: +01:00). Wijzig je een datum, pas dan zowel de ISO-waarde als de tekstvarianten aan.",
+
+  "contact": "brechje@openstate.eu",
+  "contact_inhoud": "jan@casus.org",
+  "mail_afzender_naam": "Brechje Huisma",
+  "mail_ondertekening": "Jan van der Burgt",
+  "publicatie_url": "",
+  "tijdzone": "Europe/Amsterdam",
+
+  "expeditie": {
+    "editie": "expeditie-2",
+    "naam": "Hackathon #2",
+    "thema": "Inkomen & welvaart",
+    "thema_voluit": "inkomensverdeling en welvaartsgroei",
+    "datum": "2027-02-03",
+    "datum_tekst": "woensdag 3 februari 2027",
+    "datum_kort": "woensdag 3 februari",
+    "dag_maand": "3 februari",
+    "inloop": "09:00",
+    "start": "09:30",
+    "borrel_start": "17:00",
+    "eind": "18:00",
+    "locatie": "CBS Hoofdkantoor",
+    "adres": "Henri Faasdreef 312, Den Haag",
+    "plaats": "Den Haag",
+    "deadline": "2027-01-22T23:59:59+01:00",
+    "deadline_tekst": "vrijdag 22 januari 2027",
+    "deadline_kort": "vrijdag 22 januari",
+    "deadline_dag_maand": "22 januari",
+    "plekken": 35,
+    "limiet": 40
+  },
+
+  "workshop": {
+    "naam": "Bouwen met AI voor datajournalistiek",
+    "ondertitel": "Machine-Accelerated Investigation",
+    "datum": "2027-01-20",
+    "datum_tekst": "woensdag 20 januari 2027",
+    "datum_kort": "woensdag 20 januari",
+    "dag_maand": "20 januari",
+    "start": "10:00",
+    "eind": "14:00",
+    "locatie": "Open State Foundation",
+    "adres": "Kattenburgerstraat 5, 1018 JA Amsterdam",
+    "adres_detail": "gebouw 002, ingang B",
+    "plaats": "Amsterdam",
+    "deadline": "2027-01-15T23:59:59+01:00",
+    "deadline_tekst": "vrijdag 15 januari 2027",
+    "deadline_kort": "vrijdag 15 januari",
+    "deadline_dag_maand": "15 januari",
+    "limiet": 15
+  },
+
+  "onderzoeksplan": {
+    "deadline": "2027-01-18",
+    "deadline_tekst": "maandag 18 januari 2027",
+    "deadline_kort": "maandag 18 januari",
+    "deadline_dag_maand": "18 januari"
+  }
+}

@@ -1,0 +1,7 @@
+{%- comment -%}
+  Vult placeholders in teksten uit front matter (titels, meta descriptions) met waarden
+  uit _data/expeditie.json, zodat data en thema op één plek staan.
+  Gebruik: {% include vul.html tekst=page.description %}
+{%- endcomment -%}
+{%- assign x = site.data.expeditie -%}
+{{- include.tekst | replace: '[datum]', x.expeditie.datum_tekst | replace: '[dag_maand]', x.expeditie.dag_maand | replace: '[thema]', x.expeditie.thema | replace: '[thema_voluit]', x.expeditie.thema_voluit | replace: '[plaats]', x.expeditie.plaats | replace: '[deadline]', x.expeditie.deadline_dag_maand | replace: '[workshop_naam]', x.workshop.naam | replace: '[workshop_ondertitel]', x.workshop.ondertitel | replace: '[workshop_datum]', x.workshop.datum_tekst | replace: '[workshop_dag_maand]', x.workshop.dag_maand | replace: '[workshop_plaats]', x.workshop.plaats | replace: '[workshop_deadline]', x.workshop.deadline_dag_maand -}}

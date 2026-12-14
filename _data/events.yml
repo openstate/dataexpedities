@@ -1,7 +1,7 @@
 workshop:
   label: "VOORBEREIDENDE WORKSHOP #1"
   theme: "Machine-Accelerated Investigation"
-  date_text: "10 april 2026, 10:00 - 14:00"
+  date_text: "10 april 2026, 10:00-14:00"
   location: "Open State Foundation, Amsterdam"
   registration_open: false
   past: true
@@ -10,7 +10,7 @@ workshop:
 
 hackathon_wonen:
   label: "HACKATHON #1"
-  theme: "Wonen & Energie"
+  theme: "Wonen & energie"
   date_text: "1 juli 2026"
   location: "CBS Hoofdkantoor Den Haag"
   registration_open: false
@@ -32,60 +32,48 @@ hackathon_wonen:
     - DSCF9005.jpeg
   sidebar:
     datasets:
-      - title: "Woningvoorraad naar woningtype en regio &mdash; CBS StatLine (85035NED)"
+      - title: "Woningvoorraad naar woningtype en regio, CBS StatLine (85035NED)"
         url: "https://opendata.cbs.nl/#/CBS/nl/dataset/85035NED/table"
-      - title: "Bestaande koopwoningen; verkoopprijzen en prijsindex per regio &mdash; CBS StatLine (83625NED)"
+      - title: "Bestaande koopwoningen; verkoopprijzen en prijsindex per regio, CBS StatLine (83625NED)"
         url: "https://opendata.cbs.nl/#/CBS/nl/dataset/83625NED/table"
-      - title: "Energieverbruik particuliere woningen; woningtype en regio &mdash; CBS StatLine (81528NED)"
+      - title: "Energieverbruik particuliere woningen; woningtype en regio, CBS StatLine (81528NED)"
         url: "https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81528NED/table"
-      - title: "Energieverbruik woningen op wijk- en buurtniveau &mdash; CBS via data.overheid.nl"
+      - title: "Energieverbruik woningen op wijk- en buurtniveau, CBS via data.overheid.nl"
         url: "https://data.overheid.nl/en/dataset/be12520f-fc35-41a6-aea9-e33578224cde"
-      - title: "Energielabels van gebouwen &mdash; RVO/EP-Online register via data.overheid.nl"
+      - title: "Energielabels van gebouwen, RVO/EP-Online register via data.overheid.nl"
         url: "https://data.overheid.nl/dataset/50586-energielabels-van-gebouwen"
-      - title: "Hernieuwbare energie; zonnestroom en windenergie per RES-regio &mdash; CBS StatLine (85004NED)"
+      - title: "Hernieuwbare energie; zonnestroom en windenergie per RES-regio, CBS StatLine (85004NED)"
         url: "https://opendata.cbs.nl/#/CBS/nl/dataset/85004NED/table"
-      - title: "Woningen en hoofdverwarmingsinstallaties per regio &mdash; CBS StatLine (84948NED)"
+      - title: "Woningen en hoofdverwarmingsinstallaties per regio, CBS StatLine (84948NED)"
         url: "https://opendata.cbs.nl/#/CBS/nl/dataset/84948NED/table"
-      - title: "Basisregistratie Adressen en Gebouwen (BAG) &mdash; Kadaster via data.overheid.nl"
+      - title: "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via data.overheid.nl"
         url: "https://data.overheid.nl/dataset/10491-bag"
     research:
-      - title: "&ldquo;Grondspeculatie in Nederland&rdquo; &mdash; Het Financieele Dagblad, winnaar CBS Datategel 2020"
+      - title: "&ldquo;Grondspeculatie in Nederland&rdquo;, Het Financieele Dagblad, winnaar CBS Datategel 2020"
         url: "https://fd.nl/weekend/1296801/grondspeculatie-in-nederland-vergeefs-wachten-op-de-hijskranen"
-      - title: "&ldquo;Is de muur ge&iuml;soleerd? Neee, ben je gek!&rdquo; &mdash; Platform Investico &amp; De Groene Amsterdammer over energiearmoede en slecht ge&iuml;soleerde sociale huurwoningen"
+      - title: "&ldquo;Is de muur ge&iuml;soleerd? Neee, ben je gek!&rdquo;, Platform Investico &amp; De Groene Amsterdammer over energiearmoede en slecht ge&iuml;soleerde sociale huurwoningen"
         url: "https://www.platform-investico.nl/onderzoeken/is-de-muur-geisoleerd-neee-ben-je-gek"
-      - title: "&ldquo;Ruim een kwart minder betaalbare woningen&rdquo; &mdash; Follow the Money &amp; RTL Nieuws, data-analyse van WOZ-waarden en BAG-data"
+      - title: "&ldquo;Ruim een kwart minder betaalbare woningen&rdquo;, Follow the Money &amp; RTL Nieuws, data-analyse van WOZ-waarden en BAG-data"
         url: "https://www.ftm.nl/artikelen/kwart-minder-betaalbare-woningen-wat-doet-de-politiek"
-      - title: "&ldquo;Grote projectontwikkelaars slaan hun slag in de woningcrisis&rdquo; &mdash; Follow the Money, Kadaster-analyse van grondbezit"
+      - title: "&ldquo;Grote projectontwikkelaars slaan hun slag in de woningcrisis&rdquo;, Follow the Money, Kadaster-analyse van grondbezit"
         url: "https://www.ftm.nl/artikelen/in-woningcrisis-staan-grootste-projectontwikkelaars-beste-voor"
-      - title: "&ldquo;Klimaat- en woningbouwdoelen onhaalbaar door vastgelopen stroomnet&rdquo; &mdash; Platform Investico &amp; Trouw"
+      - title: "&ldquo;Klimaat- en woningbouwdoelen onhaalbaar door vastgelopen stroomnet&rdquo;, Platform Investico &amp; Trouw"
         url: "https://www.platform-investico.nl/onderzoeken/klimaat-en-woningbouwdoelen-onhaalbaar-door-vastgelopen-stroomnet"
-      - title: "&ldquo;Winkels leeg, woningtekort: hoe zit dit in jouw buurt?&rdquo; &mdash; Pointer (KRO-NCRV), data-analyse van leegstand en woningnood per gemeente"
+      - title: "&ldquo;Winkels leeg, woningtekort: hoe zit dit in jouw buurt?&rdquo;, Pointer (KRO-NCRV), data-analyse van leegstand en woningnood per gemeente"
         url: "https://pointer.kro-ncrv.nl/gemeenten-leegstand-hoge-woningnood-veel-lege-winkels-winkels-hoe-jouw-buurt"
 
-hackathon_najaar:
-  label: "HACKATHON #2"
-  theme: "Nog te bepalen &mdash; denk mee!"
-  date_text: "November 2026 (exacte datum volgt)"
-  location: "Nader te bepalen"
-  registration_open: true
-  preregister: true
-  bar_color: "purple"
-  link: /vooraanmelding
-
+# Nieuwe edities: datum, tijden, locatie en deadline komen uit _data/expeditie.json (config).
 workshop_2:
   label: "VOORBEREIDENDE WORKSHOP #2"
-  theme: "Machine-Accelerated Investigation"
-  date_text: "Januari 2027"
-  location: "Nader te bepalen"
-  registration_open: false
+  config: workshop
+  show_time: true
+  registration_open: true
   bar_color: "black"
   link: /workshop
 
-hackathon_energie:
-  label: "HACKATHON #3"
-  theme: "Nader te bepalen"
-  date_text: "Februari 2027"
-  location: "CBS Hoofdkantoor Den Haag"
-  registration_open: false
+hackathon_2:
+  label: "HACKATHON #2"
+  config: expeditie
+  registration_open: true
   bar_color: "purple"
-  link: /hackathon-3
+  link: /hackathon-2
