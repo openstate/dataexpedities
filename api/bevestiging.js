@@ -1,5 +1,5 @@
 // Tekst van de bevestigingsmail voor expeditie 2 (onderwerp en platte tekst). Verzonden door api/mail.js
-// via de Mailgun HTTP API, zodra MAILGUN_API_KEY en MAILGUN_DOMAIN zijn gezet.
+// via de SendGrid v3 Mail Send API, zodra SENDGRID_API_KEY is gezet.
 
 function bevestigingsmail(rij, config) {
   const e = config.expeditie;

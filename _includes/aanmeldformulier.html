@@ -294,7 +294,7 @@
     resultaat.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // De server zegt of er een bevestigingsmail wordt verstuurd (alleen als Mailgun is ingesteld).
+  // De server zegt of er een bevestigingsmail wordt verstuurd (alleen als SendGrid is ingesteld).
   function vervolg(r) {
     return (r.bevestiging ? ' Je krijgt een bevestiging per e-mail.' : '') +
       ' In januari sturen we het programma en de praktische informatie.';

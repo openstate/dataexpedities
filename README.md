@@ -23,7 +23,7 @@ _includes/               # Components (header, footer, event-bar, aanmeldformuli
 api/server.js            # Express: static site, redirects, /api/aanmelden
 api/aanmelden.js         # Registration logic (validation, counting, waitlist, duplicates, deadlines)
 api/bevestiging.js       # Confirmation mail text (subject + plain text per status)
-api/mail.js              # Sends it via the Mailgun HTTP API when MAILGUN_API_KEY + MAILGUN_DOMAIN are set
+api/mail.js              # Sends it via the SendGrid v3 Mail Send API when SENDGRID_API_KEY is set
 api/test/                # node --test integration tests against a fake NocoDB
 assets/                  # Logos, photos, OG images
 ```
@@ -89,10 +89,9 @@ Copy `.env.example` to `.env` and fill in:
 | `NOCODB_API_TOKEN` | NocoDB API token for registration storage |
 | `NOCODB_BASE_URL` | NocoDB instance URL (required) |
 | `NOCODB_AANMELD_TABLE_ID` | NocoDB table for expedition 2 registrations (default `ma5b5zahs12zyh2`, view `vw1hha8mkdy52hm6`) |
-| `MAILGUN_API_KEY` | Mailgun sending key; with `MAILGUN_DOMAIN` this turns the confirmation mail on (empty = no mail, and the form promises none) |
-| `MAILGUN_DOMAIN` | Mailgun sending domain, e.g. `email.openstate.eu` |
-| `MAILGUN_BASE_URL` | Optional, default EU region `https://api.eu.mailgun.net` (US: `https://api.mailgun.net`) |
-| `MAIL_FROM` | Optional, default `data/expedities <dataexpedities@MAILGUN_DOMAIN>`; Reply-To is the contact address from the config |
+| `SENDGRID_API_KEY` | SendGrid API key with only the "Mail Send" permission; turns the confirmation mail on (empty = no mail, and the form promises none) |
+| `SENDGRID_BASE_URL` | Optional, default `https://api.sendgrid.com` (EU-pinned subuser: `https://api.eu.sendgrid.com`) |
+| `MAIL_FROM` | Optional, `Name <address>` or an address; default from the config: `Brechje Huisma <brechje@openstate.eu>`. The sender must be verified in SendGrid (domain authentication for openstate.eu, or single sender). Reply-To is always the contact address |
 | `TEST_NOW` | Tests only: simulate the current time (ISO with offset). Never set in production |
 | `PORT` | Server port (default: 3000) |
 | `SHOW_LAUNCH_PAGE` | Set to `ON` to show splash page with OG image only |

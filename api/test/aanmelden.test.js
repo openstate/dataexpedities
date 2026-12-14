@@ -56,22 +56,27 @@ function startNocodb() {
   });
 }
 
-// ---- Nagebootste Mailgun (HTTP API) ----
+// ---- Nagebootste SendGrid (v3 Mail Send API) ----
 const mg = { verzoeken: [], faal: false };
-let mailgun;
-let mailgunUrl;
-function startMailgun() {
+let sendgrid;
+let sendgridUrl;
+function startSendgrid() {
   return new Promise((resolve) => {
-    mailgun = http.createServer((req, res) => {
+    sendgrid = http.createServer((req, res) => {
       let body = '';
       req.on('data', (c) => (body += c));
       req.on('end', () => {
-        mg.verzoeken.push({ pad: req.url, auth: req.headers.authorization, velden: Object.fromEntries(new URLSearchParams(body)) });
-        res.writeHead(mg.faal ? 401 : 200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(mg.faal ? { message: 'Invalid private key' } : { id: '<test@mailgun>', message: 'Queued. Thank you.' }));
+        mg.verzoeken.push({ pad: req.url, methode: req.method, auth: req.headers.authorization, type: req.headers['content-type'], json: JSON.parse(body || '{}') });
+        if (mg.faal) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ errors: [{ message: 'The provided authorization grant is invalid, expired, or revoked' }] }));
+        } else {
+          res.writeHead(202, { 'X-Message-Id': 'testbericht123' });
+          res.end();
+        }
       });
     });
-    mailgun.listen(0, '127.0.0.1', () => { mailgunUrl = `http://127.0.0.1:${mailgun.address().port}`; resolve(); });
+    sendgrid.listen(0, '127.0.0.1', () => { sendgridUrl = `http://127.0.0.1:${sendgrid.address().port}`; resolve(); });
   });
 }
 async function wachtOpMail(aantal) {
@@ -92,8 +97,8 @@ async function startSite({ limiet, workshopLimiet, nu, mail } = {}) {
     NOCODB_BASE_URL: nocodbUrl, NOCODB_API_TOKEN: TOKEN, NOCODB_AANMELD_TABLE_ID: TABEL,
     TEST_NOW: nu || '2026-12-01T12:00:00+01:00',
   };
-  for (const k of ['MAILGUN_API_KEY', 'MAILGUN_DOMAIN', 'MAILGUN_BASE_URL', 'MAIL_FROM']) delete env[k];
-  if (mail) Object.assign(env, { MAILGUN_API_KEY: 'key-test-123', MAILGUN_DOMAIN: 'email.example.org', MAILGUN_BASE_URL: mailgunUrl });
+  for (const k of ['SENDGRID_API_KEY', 'SENDGRID_BASE_URL', 'MAIL_FROM']) delete env[k];
+  if (mail) Object.assign(env, { SENDGRID_API_KEY: 'SG.test-sleutel-123', SENDGRID_BASE_URL: sendgridUrl });
   const proc = spawn(process.execPath, [path.join(ROOT, 'api', 'server.js')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = [];
   proc.stderr.on('data', (d) => log.push(String(d)));
@@ -117,8 +122,8 @@ async function post(site, body) {
   return { code: res.status, body: await res.json() };
 }
 
-before(async () => { await startNocodb(); await startMailgun(); });
-after(() => { servers.forEach((p) => p.kill()); nocodb.close(); mailgun.close(); });
+before(async () => { await startNocodb(); await startSendgrid(); });
+after(() => { servers.forEach((p) => p.kill()); nocodb.close(); sendgrid.close(); });
 
 test('gewone aanmelding: aangemeld, één rij met systeemvelden', async () => {
   db.rijen = [];
@@ -302,7 +307,7 @@ test('bevestigingsmail: varianten volgen de status', () => {
   }
 });
 
-test('Mailgun ingesteld: bevestiging via de HTTP API, met Reply-To en zonder tracking', async () => {
+test('SendGrid ingesteld: bevestiging via de v3 API, met Reply-To en zonder tracking', async () => {
   db.rijen = []; mg.verzoeken = [];
   const site = await startSite({ mail: true });
   const r = await post(site, aanmelding({ workshop: true }));
@@ -310,25 +315,35 @@ test('Mailgun ingesteld: bevestiging via de HTTP API, met Reply-To en zonder tra
   await wachtOpMail(1);
   assert.equal(mg.verzoeken.length, 1);
   const v = mg.verzoeken[0];
-  assert.equal(v.pad, '/v3/email.example.org/messages');
-  assert.equal(v.auth, 'Basic ' + Buffer.from('api:key-test-123').toString('base64'));
-  assert.equal(v.velden.to, 'test+1@example.org');
-  assert.equal(v.velden.from, 'Brechje Huisma <brechje@openstate.eu>');
-  assert.equal(v.velden['h:Reply-To'], 'brechje@openstate.eu');
-  assert.equal(v.velden['o:tracking'], 'no');
-  assert.equal(v.velden.subject, 'Je aanmelding voor de data/expeditie op 3 februari');
-  assert.match(v.velden.text, /^Hoi TEST Claude,/);
-  assert.match(v.velden.text, /Je bent ook aangemeld voor de workshop/);
-  assert.match(site.log.join(''), /Bevestigingsmail aan: Mailgun/);
+  assert.equal(v.methode, 'POST');
+  assert.equal(v.pad, '/v3/mail/send');
+  assert.equal(v.auth, 'Bearer SG.test-sleutel-123');
+  assert.equal(v.type, 'application/json');
+  const j = v.json;
+  assert.deepEqual(j.personalizations, [{ to: [{ email: 'test+1@example.org' }] }]);
+  assert.deepEqual(j.from, { email: 'brechje@openstate.eu', name: 'Brechje Huisma' });
+  assert.deepEqual(j.reply_to, { email: 'brechje@openstate.eu' });
+  assert.equal(j.subject, 'Je aanmelding voor de data/expeditie op 3 februari');
+  assert.equal(j.content.length, 1);
+  assert.equal(j.content[0].type, 'text/plain');
+  assert.match(j.content[0].value, /^Hoi TEST Claude,/);
+  assert.match(j.content[0].value, /Je bent ook aangemeld voor de workshop/);
+  assert.deepEqual(j.categories, ['expeditie-2']);
+  assert.equal(j.tracking_settings.click_tracking.enable, false);
+  assert.equal(j.tracking_settings.open_tracking.enable, false);
+  await new Promise((ok) => setTimeout(ok, 100));
+  const log = site.log.join('');
+  assert.match(log, /Bevestigingsmail aan: SendGrid .* afzender Brechje Huisma <brechje@openstate\.eu>/);
+  assert.match(log, /Bevestigingsmail verstuurd \(aangemeld\) testbericht123/);
 });
 
-test('Mailgun: wachtlijstmail bij volle expeditie; geen mail bij dubbel, honeypot of gesloten', async () => {
+test('SendGrid: wachtlijstmail bij volle expeditie; geen mail bij dubbel, honeypot of gesloten', async () => {
   db.rijen = []; mg.verzoeken = [];
   const site = await startSite({ mail: true, limiet: 0 });
   const r = await post(site, aanmelding());
   assert.deepEqual(r.body, { status: 'wachtlijst', workshop: null, bevestiging: true });
   await wachtOpMail(1);
-  assert.equal(mg.verzoeken[0].velden.subject, 'Je staat op de wachtlijst voor de data/expeditie op 3 februari');
+  assert.equal(mg.verzoeken[0].json.subject, 'Je staat op de wachtlijst voor de data/expeditie op 3 februari');
   await post(site, aanmelding());
   await post(site, aanmelding({ email: 'test+9@example.org', website: 'spam' }));
   const dicht = await startSite({ mail: true, nu: '2027-01-23T00:00:30+01:00' });
@@ -337,7 +352,7 @@ test('Mailgun: wachtlijstmail bij volle expeditie; geen mail bij dubbel, honeypo
   assert.equal(mg.verzoeken.length, 1);
 });
 
-test('Mailgun-fout: aanmelding blijft staan, fout gelogd zonder sleutel', async () => {
+test('SendGrid-fout: aanmelding blijft staan, fout gelogd zonder sleutel', async () => {
   db.rijen = []; mg.verzoeken = []; mg.faal = true;
   const site = await startSite({ mail: true });
   const r = await post(site, aanmelding());
@@ -347,23 +362,27 @@ test('Mailgun-fout: aanmelding blijft staan, fout gelogd zonder sleutel', async 
   assert.deepEqual(r.body, { status: 'aangemeld', workshop: null, bevestiging: true });
   assert.equal(db.rijen.length, 1);
   const log = site.log.join('');
-  assert.match(log, /Bevestigingsmail mislukt: Mailgun 401/);
-  assert.doesNotMatch(log, /key-test-123/);
+  assert.match(log, /Bevestigingsmail mislukt: SendGrid 401/);
+  assert.doesNotMatch(log, /SG\.test-sleutel-123/);
 });
 
-test('zonder Mailgun: geen mail en het formulier belooft er geen', async () => {
+test('zonder SendGrid-sleutel: geen mail en het formulier belooft er geen', async () => {
   db.rijen = []; mg.verzoeken = [];
   const site = await startSite();
   const r = await post(site, aanmelding());
   assert.equal(r.body.bevestiging, false);
   await new Promise((ok) => setTimeout(ok, 200));
   assert.equal(mg.verzoeken.length, 0);
-  assert.match(site.log.join(''), /Bevestigingsmail uit/);
+  assert.match(site.log.join(''), /Bevestigingsmail uit: SENDGRID_API_KEY niet gezet/);
 });
 
-test('afzender: weergavenaam alleen tussen aanhalingstekens als dat nodig is', () => {
-  const { adres } = require('../mail');
-  assert.equal(adres('Brechje Huisma', 'brechje@openstate.eu'), 'Brechje Huisma <brechje@openstate.eu>');
-  assert.equal(adres('Huisma, Brechje', 'b@x.nl'), '"Huisma, Brechje" <b@x.nl>');
-  assert.equal(adres('', 'b@x.nl'), 'b@x.nl');
+test('afzender: MAIL_FROM wordt gelezen als "Naam <adres>" of als los adres', () => {
+  const { parseAdres, mailInstellingen } = require('../mail');
+  assert.deepEqual(parseAdres('Brechje Huisma <brechje@openstate.eu>'), { email: 'brechje@openstate.eu', name: 'Brechje Huisma' });
+  assert.deepEqual(parseAdres('"Huisma, Brechje" <b@x.nl>'), { email: 'b@x.nl', name: 'Huisma, Brechje' });
+  assert.deepEqual(parseAdres('b@x.nl'), { email: 'b@x.nl' });
+  assert.equal(mailInstellingen({}, BASIS_CONFIG), null);
+  assert.deepEqual(mailInstellingen({ SENDGRID_API_KEY: 'k' }, BASIS_CONFIG).from, { email: 'brechje@openstate.eu', name: 'Brechje Huisma' });
+  assert.deepEqual(mailInstellingen({ SENDGRID_API_KEY: 'k', MAIL_FROM: 'noreply@openstate.eu' }, BASIS_CONFIG).from, { email: 'noreply@openstate.eu' });
+  assert.equal(mailInstellingen({ SENDGRID_API_KEY: 'k' }, BASIS_CONFIG).baseUrl, 'https://api.sendgrid.com');
 });

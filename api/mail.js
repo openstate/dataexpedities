@@ -1,58 +1,68 @@
-// Bevestigingsmail via de Mailgun HTTP API (geen extra npm-pakket: één fetch-aanroep).
-// Staat aan zodra MAILGUN_API_KEY en MAILGUN_DOMAIN zijn gezet; zonder die twee wordt er niets verstuurd
-// en belooft het formulier ook geen mail.
+// Bevestigingsmail via de SendGrid v3 Mail Send API (geen extra npm-pakket: één fetch-aanroep).
+// Staat aan zodra SENDGRID_API_KEY is gezet; zonder sleutel wordt er niets verstuurd en belooft het
+// formulier ook geen mail.
 //
-//   MAILGUN_API_KEY   sending key van het Mailgun-domein (liefst een domain sending key, niet de account-key)
-//   MAILGUN_DOMAIN    verzenddomein in Mailgun, bv. email.openstate.eu
-//   MAILGUN_BASE_URL  optioneel; standaard de EU-regio https://api.eu.mailgun.net (US: https://api.mailgun.net)
-//   MAIL_FROM         optioneel; standaard mail_afzender_naam + contact uit _data/expeditie.json
-//                     ("Brechje Huisma <brechje@openstate.eu>")
+//   SENDGRID_API_KEY   API-sleutel met alleen het recht "Mail Send"
+//   SENDGRID_BASE_URL  optioneel; standaard https://api.sendgrid.com (EU-subuser: https://api.eu.sendgrid.com)
+//   MAIL_FROM          optioneel; "Naam <adres>" of alleen een adres. Standaard mail_afzender_naam + contact
+//                      uit _data/expeditie.json ("Brechje Huisma <brechje@openstate.eu>")
 // Reply-To is altijd het contactadres (brechje@openstate.eu), ook als MAIL_FROM een ander adres is.
-// Een afzender @openstate.eu komt goed aan via het Mailgun-domein van Open State (bv. email.openstate.eu):
-// de DKIM-handtekening van dat subdomein telt voor openstate.eu (DMARC relaxed alignment).
+// SendGrid verstuurt alleen vanaf een geverifieerde afzender: het domein openstate.eu moet in SendGrid
+// geauthenticeerd zijn (Domain Authentication), of het adres als Single Sender zijn bevestigd.
 
 const { bevestigingsmail } = require('./bevestiging');
 
-// Weergavenaam tussen aanhalingstekens als er tekens in staan die in een e-mailheader iets betekenen.
-function adres(naam, email) {
-  if (!naam) return email;
-  return /[(),.:;<>@\[\]"\\]/.test(naam) ? `"${naam.replace(/["\\]/g, '')}" <${email}>` : `${naam} <${email}>`;
+// "Naam <adres>" of "adres" -> { email, name? }
+function parseAdres(tekst) {
+  const m = /^\s*"?([^"<]*?)"?\s*<\s*([^>\s]+)\s*>\s*$/.exec(tekst || '');
+  if (m) return m[1] ? { email: m[2], name: m[1] } : { email: m[2] };
+  return { email: String(tekst || '').trim() };
 }
 
 function mailInstellingen(env = process.env, config = {}) {
-  if (!env.MAILGUN_API_KEY || !env.MAILGUN_DOMAIN) return null;
+  if (!env.SENDGRID_API_KEY) return null;
+  const from = env.MAIL_FROM
+    ? parseAdres(env.MAIL_FROM)
+    : config.mail_afzender_naam
+      ? { email: config.contact, name: config.mail_afzender_naam }
+      : { email: config.contact };
   return {
-    apiKey: env.MAILGUN_API_KEY,
-    domain: env.MAILGUN_DOMAIN,
-    baseUrl: (env.MAILGUN_BASE_URL || 'https://api.eu.mailgun.net').replace(/\/+$/, ''),
-    from: env.MAIL_FROM || (config.contact ? adres(config.mail_afzender_naam, config.contact) : `data/expedities <dataexpedities@${env.MAILGUN_DOMAIN}>`),
+    apiKey: env.SENDGRID_API_KEY,
+    baseUrl: (env.SENDGRID_BASE_URL || 'https://api.sendgrid.com').replace(/\/+$/, ''),
+    from,
   };
+}
+
+function afzenderTekst(from) {
+  return from.name ? `${from.name} <${from.email}>` : from.email;
 }
 
 // rij: { naam, email, expeditie_status, workshop_status, onderzoeksplan }
 async function stuurBevestiging(rij, config, mail) {
   const { onderwerp, tekst } = bevestigingsmail(rij, config);
-  const body = new URLSearchParams({
-    from: mail.from,
-    to: rij.email,
-    subject: onderwerp,
-    text: tekst,
-    'h:Reply-To': config.contact,
-    'o:tag': config.expeditie.editie,
-    'o:tracking': 'no',
-  });
-  const res = await fetch(`${mail.baseUrl}/v3/${encodeURIComponent(mail.domain)}/messages`, {
+  const res = await fetch(`${mail.baseUrl}/v3/mail/send`, {
     method: 'POST',
-    headers: { Authorization: 'Basic ' + Buffer.from('api:' + mail.apiKey).toString('base64') },
-    body,
+    headers: { Authorization: `Bearer ${mail.apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      personalizations: [{ to: [{ email: rij.email }] }],
+      from: mail.from,
+      reply_to: { email: config.contact },
+      subject: onderwerp,
+      content: [{ type: 'text/plain', value: tekst }],
+      categories: [config.expeditie.editie],
+      tracking_settings: {
+        click_tracking: { enable: false, enable_text: false },
+        open_tracking: { enable: false },
+      },
+    }),
     signal: AbortSignal.timeout(15000),
   });
+  // SendGrid antwoordt 202 Accepted zonder body; het bericht-ID staat in de header X-Message-Id.
   if (!res.ok) {
-    const tekstFout = await res.text().catch(() => '');
-    throw new Error(`Mailgun ${res.status}: ${tekstFout.slice(0, 200)}`);
+    const fout = await res.text().catch(() => '');
+    throw new Error(`SendGrid ${res.status}: ${fout.slice(0, 300)}`);
   }
-  const d = await res.json().catch(() => ({}));
-  return d.id || '';
+  return res.headers.get('x-message-id') || '';
 }
 
-module.exports = { mailInstellingen, stuurBevestiging, adres };
+module.exports = { mailInstellingen, stuurBevestiging, parseAdres, afzenderTekst };
